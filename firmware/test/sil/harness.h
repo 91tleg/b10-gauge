@@ -54,8 +54,9 @@ typedef struct
     uint16_t addr;
     uint8_t cmd[4];
     uint8_t cmd_len;
-    uint8_t phase; /* 0..2 frame, 3..5 ROM ID bytes */
-    bool id_pending;
+    uint8_t phase;   /* 0..2 frame, 3..5 ROM ID bytes */
+    bool id_pending; /* ROM ID asked for, sent after the current frame */
+    bool id_mode;    /* repeating the ID bytes, no header, until stopped */
     uint32_t next_ms;
     unsigned writes;
     uint8_t write_cmd[8][4];
@@ -137,10 +138,12 @@ static inline void sim_rx( uint8_t b )
             if ( sim.cmd[0] == 0x12u )
             {
                 sim.streaming = false;
+                sim.id_mode   = false;
             }
             else if ( sim.cmd[0] == 0x78u )
             {
                 sim.streaming = true;
+                sim.id_mode   = false;
                 sim.addr    = ( uint16_t )( ( sim.cmd[1] << 8 ) | sim.cmd[2] );
                 sim.phase   = 0u;
                 sim.next_ms = now + BYTE_MS;
@@ -237,14 +240,18 @@ static inline void sim_stream( void )
             b = sim.rom[sim.phase - 3u];
         }
         rx_push( b );
+        /* The real ECU finishes the frame it is sending, then repeats the
+         * three ID bytes with no header until it is stopped (see
+         * docs/SSM1_ECU_BEHAVIOR.md). */
         if ( ( sim.phase == 2u ) && ( sim.addr == ID_ADDR ) && sim.id_pending )
         {
-            sim.phase = 3u;
+            sim.id_pending = false;
+            sim.id_mode    = true;
+            sim.phase      = 3u;
         }
         else if ( sim.phase == 5u )
         {
-            sim.id_pending = false;
-            sim.phase      = 0u;
+            sim.phase = sim.id_mode ? 3u : 0u;
         }
         else
         {

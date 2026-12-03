@@ -1,19 +1,20 @@
-/* ROM ID parser. A reply is "ff fe xx r0 r1 r2". Confirm a candidate
- * twice to reject echoes and broken frames. */
+/* ROM ID parser. After the ROM ID command the ECU finishes the frame it was
+ * sending, "ff fe xx", then repeats the three ID bytes "r0 r1 r2" with no
+ * header until it is stopped. The reply is therefore
+ * "ff fe xx r0 r1 r2 r0 r1 r2", and the ID is confirmed when it comes round
+ * a second time. */
 #ifndef SSM1_ROMID_H
 #define SSM1_ROMID_H
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#define SSM1_ROMID_WIN ( 6u )
+#define SSM1_ROMID_WIN ( 9u )
 
 typedef struct
 {
     uint8_t win[SSM1_ROMID_WIN];
     uint8_t len;
-    uint32_t cand[2]; /* two most recent distinct candidates */
-    uint8_t seen[2];  /* how often each was seen; 0 = slot empty */
 } ssm1_romid_t;
 
 void ssm1_romid_init( ssm1_romid_t * p );

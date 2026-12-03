@@ -10,8 +10,10 @@ It plays the ECU side of the same session the firmware's own tests simulate:
 
   stop       12 00 00 00     stops the stream
   read       78 hi lo 00     streams frames "hi lo data" for that address
-  ROM ID     00 ff ff 00     while streaming address 0xFFFE, the next frame is
-                             "ff fe 55 r0 r1 r2"
+  ROM ID     00 ff ff 00     while streaming address 0xFFFE, the frame in
+                             progress ("ff fe 55") finishes, then r0 r1 r2
+                             repeat with no header until a stop or a read, as
+                             on the real 91 Turbo
   write      aa hi lo data   recorded and printed; the first one can make the
                              ECU go silent, like a real memory write
 
@@ -28,6 +30,9 @@ import serial
 
 BAUD = 1953
 ID_ADDR = 0xFFFE
+
+# The real ECU sends one 3-byte frame every 82 ms (docs/SSM1_ECU_BEHAVIOR.md).
+FRAME_S = 0.082
 
 # Quiet time after which a partly received command is dropped.
 RESYNC_S = 0.1
@@ -91,6 +96,7 @@ class FakeEcu:
         self.streaming = False
         self.addr = 0
         self.id_pending = False
+        self.id_mode = False
         self.muted_until = 0.0
         self.writes = 0
         # The bridge shifts bytes out at the line rate but accepts them from
@@ -118,10 +124,12 @@ class FakeEcu:
         op = cmd[0]
         if op == 0x12:
             self.streaming = False
+            self.id_mode = False
             self.log("stop")
         elif op == 0x78:
             self.addr = (cmd[1] << 8) | cmd[2]
             self.streaming = True
+            self.id_mode = False
             self.log("read %04X" % self.addr)
         elif op == 0x00 and cmd[1] == 0xFF and cmd[2] == 0xFF:
             self.id_pending = self.streaming
@@ -198,16 +206,20 @@ class FakeEcu:
 
     def send_frame(self):
         t = time.monotonic() - self.t0
-        data = 0x55 if self.addr == ID_ADDR else raw_value(self.addr, t)
-        frame = bytes([self.addr >> 8, self.addr & 0xFF, data])
-        if self.addr == ID_ADDR and self.id_pending:
-            frame += self.rom_bytes
-            self.id_pending = False
-            self.log("sent ROM ID %s" % self.rom_bytes.hex())
+        if self.id_mode:
+            frame = self.rom_bytes
+        else:
+            data = 0x55 if self.addr == ID_ADDR else raw_value(self.addr, t)
+            frame = bytes([self.addr >> 8, self.addr & 0xFF, data])
+            if self.addr == ID_ADDR and self.id_pending:
+                # This frame is the header; the ID bytes follow on their own.
+                self.id_pending = False
+                self.id_mode = True
+                self.log("sending ROM ID %s from the next frame" % self.rom_bytes.hex())
         frame = self.damage(frame)
         self.ser.write(frame)
         now = time.monotonic()
-        self.next_send = max(now, self.next_send) + len(frame) * 10.0 / self.baud
+        self.next_send = max(now, self.next_send) + max(len(frame) * 10.0 / self.baud, FRAME_S)
 
     def run(self):
         self.log("listening on %s at %d baud, parity %s" % (self.ser.port, self.ser.baudrate, self.ser.parity))

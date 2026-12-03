@@ -23,16 +23,68 @@ static unsigned feed_all(
     return got;
 }
 
-static void test_clean_needs_two_matches( void )
+/* What the 91 Turbo sent on the car: one last frame for address 0xFFFE, then
+ * its ID bytes repeating with no header (see docs/SSM1_ECU_BEHAVIOR.md). */
+static const uint8_t CAR_REPLY[] = {
+    0xFF, 0xFE, 0xEC, 0x71, 0x36, 0x21, 0x71, 0x36, 0x21
+};
+
+static void test_real_ecu_reply_is_confirmed_by_its_repeat( void )
+{
+    ssm1_romid_t p;
+    uint32_t id = 0;
+
+    ssm1_romid_init( &p );
+    CHECK_EQ( feed_all( &p, CAR_REPLY, sizeof( CAR_REPLY ) - 1u, &id ), 0 );
+    CHECK_EQ( feed_all( &p, &CAR_REPLY[8], 1, &id ), 1 );
+    CHECK_EQ( id, 0x213671 );
+}
+
+static void test_real_ecu_stream_reports_once( void )
 {
     ssm1_romid_t p;
     uint32_t id           = 0;
-    const uint8_t frame[] = { 0xFF, 0xFE, 0x55, 0x71, 0x36, 0x01 };
+    const uint8_t frame[] = { 0xFF, 0xFE, 0xEC };
+    const uint8_t idb[]   = { 0x71, 0x36, 0x21 };
+    unsigned got          = 0;
 
     ssm1_romid_init( &p );
-    CHECK_EQ( feed_all( &p, frame, 6, &id ), 0 );
-    CHECK_EQ( feed_all( &p, frame, 6, &id ), 1 );
-    CHECK_EQ( id, 0x013671 );
+    for ( unsigned i = 0; i < 3; i++ )
+    {
+        got += feed_all( &p, frame, sizeof( frame ), &id );
+    }
+    for ( unsigned i = 0; i < 12; i++ )
+    {
+        got += feed_all( &p, idb, sizeof( idb ), &id );
+    }
+    CHECK_EQ( got, 1 );
+    CHECK_EQ( id, 0x213671 );
+}
+
+static void test_a_reply_that_never_repeats_is_not_an_id( void )
+{
+    ssm1_romid_t p;
+    uint32_t id           = 0;
+    const uint8_t frame[] = { 0xFF, 0xFE, 0xEC };
+
+    ssm1_romid_init( &p );
+    CHECK_EQ( feed_all( &p, CAR_REPLY, 6, &id ), 0 );
+    for ( unsigned i = 0; i < 6; i++ )
+    {
+        CHECK_EQ( feed_all( &p, frame, sizeof( frame ), &id ), 0 );
+    }
+}
+
+static void test_a_repeat_that_differs_is_not_an_id( void )
+{
+    ssm1_romid_t p;
+    uint32_t id           = 0;
+    const uint8_t reply[] = {
+        0xFF, 0xFE, 0xEC, 0x71, 0x36, 0x21, 0x72, 0x36, 0x21
+    };
+
+    ssm1_romid_init( &p );
+    CHECK_EQ( feed_all( &p, reply, sizeof( reply ), &id ), 0 );
 }
 
 static void test_hunts_through_garbage_and_header_stream( void )
@@ -56,68 +108,66 @@ static void test_hunts_through_garbage_and_header_stream( void )
         0xFE,
         0x55
     };
-    const uint8_t frame[] = { 0xFF, 0xFE, 0x55, 0x72, 0x36, 0x02 };
-    unsigned got          = 0;
+    unsigned got = 0;
 
     ssm1_romid_init( &p );
     got += feed_all( &p, noise, sizeof( noise ), &id );
-    for ( unsigned i = 0; i < 4; i++ )
-    {
-        got += feed_all( &p, frame, 6, &id );
-    }
-    CHECK( got >= 1 );
-    CHECK_EQ( id, 0x023672 );
-}
-
-static void test_mismatched_candidates_not_reported( void )
-{
-    ssm1_romid_t p;
-    uint32_t id       = 0;
-    const uint8_t a[] = { 0xFF, 0xFE, 0x55, 0x71, 0x36, 0x01 };
-    const uint8_t b[] = { 0xFF, 0xFE, 0x55, 0x72, 0x36, 0x01 };
-
-    ssm1_romid_init( &p );
-    CHECK_EQ( feed_all( &p, a, 6, &id ), 0 );
-    CHECK_EQ( feed_all( &p, b, 6, &id ), 0 ); /* a different one between */
-    CHECK_EQ( feed_all( &p, a, 6, &id ), 1 ); /* a is now seen twice */
-    CHECK_EQ( id, 0x013671 );
+    got += feed_all( &p, CAR_REPLY, sizeof( CAR_REPLY ), &id );
+    CHECK_EQ( got, 1 );
+    CHECK_EQ( id, 0x213671 );
 }
 
 static void test_echoed_command_is_not_an_id( void )
 {
     ssm1_romid_t p;
     uint32_t id          = 0;
-    const uint8_t echo[] = { 0xFF, 0xFE, 0x55, 0x00, 0xFF, 0xFF };
+    const uint8_t echo[] = {
+        0xFF, 0xFE, 0x55, 0x00, 0xFF, 0xFF, 0x00, 0xFF, 0xFF
+    };
 
     ssm1_romid_init( &p );
-    for ( unsigned i = 0; i < 5; i++ )
-    {
-        CHECK_EQ( feed_all( &p, echo, 6, &id ), 0 );
-    }
+    CHECK_EQ( feed_all( &p, echo, sizeof( echo ), &id ), 0 );
 }
 
 static void test_error_drops_state( void )
 {
     ssm1_romid_t p;
-    uint32_t id           = 0;
-    const uint8_t frame[] = { 0xFF, 0xFE, 0x55, 0x71, 0x36, 0x01 };
+    uint32_t id = 0;
 
     ssm1_romid_init( &p );
-    feed_all( &p, frame, 6, &id );
+    feed_all( &p, CAR_REPLY, 7, &id );
     ssm1_romid_error( &p );
-    CHECK_EQ( feed_all( &p, frame, 6, &id ), 0 ); /* candidate forgotten */
-    CHECK_EQ( feed_all( &p, frame, 6, &id ), 1 );
+    /* the rest of that reply is not enough on its own */
+    CHECK_EQ( feed_all( &p, &CAR_REPLY[7], 2, &id ), 0 );
+    CHECK_EQ( feed_all( &p, CAR_REPLY, sizeof( CAR_REPLY ), &id ), 1 );
 }
 
 static void test_r0_ff_rejected( void )
 {
     ssm1_romid_t p;
     uint32_t id           = 0;
-    const uint8_t frame[] = { 0xFF, 0xFE, 0x55, 0xFF, 0x36, 0x01 };
+    const uint8_t reply[] = {
+        0xFF, 0xFE, 0x55, 0xFF, 0x36, 0x01, 0xFF, 0x36, 0x01
+    };
 
     ssm1_romid_init( &p );
-    CHECK_EQ( feed_all( &p, frame, 6, &id ), 0 );
-    CHECK_EQ( feed_all( &p, frame, 6, &id ), 0 );
+    CHECK_EQ( feed_all( &p, reply, sizeof( reply ), &id ), 0 );
+}
+
+/* Ordinary parameter frames never form a reply, however long they run. */
+static void test_a_parameter_stream_is_not_an_id( void )
+{
+    ssm1_romid_t p;
+    uint32_t id           = 0;
+    const uint8_t frame[] = { 0x14, 0x04, 0xAC };
+    unsigned got          = 0;
+
+    ssm1_romid_init( &p );
+    for ( unsigned i = 0; i < 200; i++ )
+    {
+        got += feed_all( &p, frame, sizeof( frame ), &id );
+    }
+    CHECK_EQ( got, 0 );
 }
 
 static void test_random_noise_never_reports( void )
@@ -208,7 +258,6 @@ static void test_a_stream_with_a_byte_lost_or_added_is_not_an_id( void )
 static void test_a_real_id_after_a_damaged_stream_is_found( void )
 {
     uint8_t buf[FRAMES * 4u];
-    const uint8_t frame[] = { 0xFF, 0xFE, 0x55, 0x71, 0x36, 0x01 };
 
     for ( size_t pos = 0u; pos < 3u; pos++ )
     {
@@ -219,21 +268,23 @@ static void test_a_real_id_after_a_damaged_stream_is_found( void )
 
         ssm1_romid_init( &p );
         got = feed_all( &p, buf, n, &id );
-        got += feed_all( &p, frame, sizeof( frame ), &id );
-        got += feed_all( &p, frame, sizeof( frame ), &id );
+        got += feed_all( &p, CAR_REPLY, sizeof( CAR_REPLY ), &id );
         CHECK_EQ( got, 1 );
-        CHECK_EQ( id, 0x013671 );
+        CHECK_EQ( id, 0x213671 );
     }
 }
 
 int main( void )
 {
-    test_clean_needs_two_matches();
+    test_real_ecu_reply_is_confirmed_by_its_repeat();
+    test_real_ecu_stream_reports_once();
+    test_a_reply_that_never_repeats_is_not_an_id();
+    test_a_repeat_that_differs_is_not_an_id();
     test_hunts_through_garbage_and_header_stream();
-    test_mismatched_candidates_not_reported();
     test_echoed_command_is_not_an_id();
     test_error_drops_state();
     test_r0_ff_rejected();
+    test_a_parameter_stream_is_not_an_id();
     test_random_noise_never_reports();
     test_a_stream_with_a_byte_lost_or_added_is_not_an_id();
     test_a_real_id_after_a_damaged_stream_is_found();
