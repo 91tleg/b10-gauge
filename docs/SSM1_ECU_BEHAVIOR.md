@@ -118,14 +118,19 @@ R 2429: 71 36 21        until a stop or a new read
 
 ## Unexplained
 
-The firmware sends the read for 0xFFFE and the ROM ID command back to back
-(about 2 ms apart, 8 bytes on the wire). In the firmware's own cycles, 2 of
-4 observed pairs got no reply at all, not even `FF FE` frames, and the other
-2 worked. The failures followed a stop sent while the ECU was repeating the
-ID, with 81 to 114 ms before the read. Stop-then-read alone at those gaps
-did not reproduce it (see the table above). The read plus ROM ID pair, spaced
-0, 30, 100 and 300 ms apart, has not been tested. Until it is, treat the
-back-to-back pair as unreliable and rely on retries.
+An earlier firmware build sent the read for 0xFFFE and the ROM ID command
+back to back (about 2 ms apart, 8 bytes on the wire). In its own cycles, 2
+of 4 observed pairs got no reply at all, not even `FF FE` frames, and the
+other 2 worked. The failures followed a stop sent while the ECU was
+repeating the ID, with 81 to 114 ms before the read. Stop-then-read alone at
+those gaps did not reproduce it (see the table above). The read plus ROM ID
+pair, spaced 0, 30, 100 and 300 ms apart, was never tested, so the cause is
+not confirmed.
+
+The firmware no longer sends the pair back to back. It sends the ROM ID
+command after the first byte of the answer to the read arrives, and it
+starts a new cycle with a stop if nothing arrives within 300 ms. That change
+has not been tried on the car.
 
 ## Not covered
 

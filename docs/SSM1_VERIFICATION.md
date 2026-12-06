@@ -7,6 +7,11 @@ questions that need a real car to answer, not more guessing.
 
 ## Checked against a fake ECU (not a car)
 
+The identification figures below predate the real-car capture in
+`docs/SSM1_ECU_BEHAVIOR.md` and the ROM ID parser change that followed it.
+The fake ECUs now repeat the ID bytes with no header, as the car does, so
+re-measure them before relying on the numbers.
+
 `firmware/dev/` plays the ECU from a computer through the DK's USB serial
 port (see its README). That covers the real firmware and UART at the car's
 1953 baud, but without parity and without a real ECU's timing:

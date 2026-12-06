@@ -73,6 +73,7 @@ typedef struct
     bool skip_first; /* first sample after a read may be our own echo */
     bool identified;
     bool id_cmd_due;
+    bool id_streaming; /* the ECU has started answering the ID read */
     uint8_t clear_writes;
     bool clear_resumed; /* the wait is over and reads have restarted */
     uint8_t clear_data;
@@ -284,7 +285,13 @@ void ecu_tick( uint32_t now_ms )
             {
                 fail_cycle();
             }
-            else if ( since( s.id_cmd_at ) >= ID_RESEND_MS )
+            else if ( !s.id_streaming
+                      && ( since( s.phase_start ) >= FIRST_DATA_MS ) )
+            {
+                fail_cycle(); /* the ECU ignored the read: try again now */
+            }
+            else if ( s.id_streaming
+                      && ( since( s.id_cmd_at ) >= ID_RESEND_MS ) )
             {
                 s.id_cmd_due = true;
             }
@@ -327,6 +334,14 @@ void ecu_feed( uint8_t byte )
             s.last_activity = s.now; /* still talking: not quiet yet */
             break;
         case PH_ID_WAIT:
+            if ( !s.id_streaming )
+            {
+                /* The ROM ID command only works while the ECU streams, so it
+                 * waits for the first byte of the answer to the read. */
+                s.id_streaming = true;
+                s.id_cmd_due   = true;
+                s.id_cmd_at    = s.now;
+            }
             if ( ssm1_romid_feed( &s.romid, byte, &id ) )
             {
                 on_identified( id );
@@ -433,10 +448,10 @@ size_t ecu_next_tx(
                 if ( s.ident )
                 {
                     ssm1_romid_init( &s.romid );
-                    n            = ssm1_cmd_read_ecu( SSM1_ADDR_ROMID, buf );
-                    s.phase      = PH_ID_WAIT;
-                    s.id_cmd_due = true;
-                    s.id_cmd_at  = s.now;
+                    n              = ssm1_cmd_read_ecu( SSM1_ADDR_ROMID, buf );
+                    s.phase        = PH_ID_WAIT;
+                    s.id_cmd_due   = false;
+                    s.id_streaming = false;
                 }
                 else
                 {

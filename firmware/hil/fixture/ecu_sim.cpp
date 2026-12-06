@@ -32,8 +32,10 @@
 #define CMD_WRITE ( 0xAAu )
 
 /* ROM ID 0x3672 -> r0 | r1<<8 == 0x3672, so r0=0x72, r1=0x36; r2 is not
- * used for profile lookup (ssm1_profile_t.rom_id is 16-bit). */
-static const uint8_t ROMID_REPLY[6] = { 0xFFu, 0xFEu, 0x00u, 0x72u, 0x36u, 0x00u };
+ * used for profile lookup (ssm1_profile_t.rom_id is 16-bit). The real ECU
+ * finishes the frame it is sending, then repeats these three bytes with no
+ * header until it is stopped (docs/SSM1_ECU_BEHAVIOR.md). */
+static const uint8_t ROMID_REPLY[3] = { 0x72u, 0x36u, 0x00u };
 
 #define RPM_ADDR ( 0x140Bu )
 
@@ -50,7 +52,7 @@ static uint8_t stream_data = 0x40u;
 static unsigned long last_frame_ms;
 static unsigned long last_data_bump_ms;
 
-#define FRAME_PERIOD_MS ( 10ul ) /* arbitrary; just needs to be steady */
+#define FRAME_PERIOD_MS ( 82ul ) /* the real ECU's frame period */
 #define DATA_BUMP_MS ( 1000ul )  /* cosmetic: RPM "moves" once a second */
 
 static uint8_t cmd[CMD_LEN];
@@ -65,7 +67,11 @@ static void handle_command()
     else if ( ( cmd[0] == CMD_ROMID_0 ) && ( cmd[1] == CMD_ROMID_1 )
               && ( cmd[2] == CMD_ROMID_1 ) && ( cmd[3] == 0x00u ) )
     {
-        state = ECU_STREAM_ROMID;
+        /* Only answered while streaming, as on the real ECU. */
+        if ( state == ECU_STREAM_ADDR )
+        {
+            state = ECU_STREAM_ROMID;
+        }
     }
     else if ( cmd[0] == CMD_READ_ECU )
     {

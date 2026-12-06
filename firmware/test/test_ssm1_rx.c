@@ -339,6 +339,28 @@ static void test_no_overflow_of_window( void )
     }
 }
 
+/* Bytes captured from a 91 Turbo right after a read of 0x1414 (load). The
+ * first byte is the end of the frame the previous read was still sending,
+ * and the address bytes are equal, the hardest alignment to hold. */
+static void test_real_capture_after_an_address_switch( void )
+{
+    ssm1_rx_t rx;
+    out_t o                  = { { 0 }, 0 };
+    const uint8_t capture[]  = { 0x29, 0x14, 0x14, 0x1B, 0x14, 0x14, 0x1C,
+                                 0x14, 0x14, 0x1C, 0x14, 0x14, 0x1C, 0x14,
+                                 0x14, 0x1C, 0x14, 0x14, 0x1B, 0x14, 0x14,
+                                 0x1B, 0x14, 0x14, 0x1C, 0x14, 0x14, 0x1B };
+    const uint8_t expected[] = {
+        0x1B, 0x1C, 0x1C, 0x1C, 0x1C, 0x1B, 0x1B, 0x1C
+    };
+
+    ssm1_rx_init( &rx );
+    ssm1_rx_expect( &rx, 0x1414 );
+    feed( &rx, capture, sizeof( capture ), &o );
+    CHECK_EQ( o.n, sizeof( expected ) );
+    CHECK( memcmp( o.data, expected, sizeof( expected ) ) == 0 );
+}
+
 int main( void )
 {
     test_clean_stream();
@@ -352,5 +374,6 @@ int main( void )
     test_expect_resets_lock();
     test_noise_never_reports();
     test_no_overflow_of_window();
+    test_real_capture_after_an_address_switch();
     return MT_RESULT();
 }

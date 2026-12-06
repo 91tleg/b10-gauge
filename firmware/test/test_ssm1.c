@@ -14,9 +14,8 @@ typedef struct
     bool alive;
     bool streaming;
     bool echo;
-    bool id_continuous; /* ROM ID follows every header, not just on request
-                         */
-    bool id_pending;
+    bool id_pending; /* ROM ID asked for, sent after the current frame */
+    bool id_mode; /* repeating the three ID bytes, no header, until stopped */
     unsigned ignore_stops; /* stop commands to ignore before obeying */
     unsigned drop_bytes;   /* stream bytes to swallow */
     uint16_t addr;
@@ -73,11 +72,13 @@ static void sim_rx( uint8_t b )
                 else
                 {
                     sim.streaming = false;
+                    sim.id_mode   = false;
                 }
             }
             else if ( sim.cmd[0] == 0x78 )
             {
                 sim.streaming = true;
+                sim.id_mode   = false;
                 sim.addr    = ( uint16_t )( ( sim.cmd[1] << 8 ) | sim.cmd[2] );
                 sim.phase   = 0;
                 sim.next_ms = now + BYTE_MS;
@@ -143,15 +144,18 @@ static void sim_stream( void )
         {
             ecu_feed( b );
         }
-        if ( ( sim.phase == 2 ) && ( sim.addr == ID_ADDR )
-             && ( sim.id_pending || sim.id_continuous ) )
+        /* The real ECU finishes the frame it is sending, "ff fe xx", then
+         * repeats the three ID bytes with no header until it is stopped
+         * (captured from a 91 Turbo, see docs/SSM1_ECU_BEHAVIOR.md). */
+        if ( ( sim.phase == 2 ) && ( sim.addr == ID_ADDR ) && sim.id_pending )
         {
-            sim.phase = 3;
+            sim.id_pending = false;
+            sim.id_mode    = true;
+            sim.phase      = 3;
         }
         else if ( sim.phase == 5 )
         {
-            sim.id_pending = false;
-            sim.phase      = 0;
+            sim.phase = sim.id_mode ? 3u : 0u;
         }
         else
         {
@@ -285,17 +289,63 @@ static void test_command_sequence( void )
         ( b[0] == 0x78 ) && ( b[1] == 0xFF ) && ( b[2] == 0xFE )
         && ( b[3] == 0 )
     );
+    /* The ROM ID command only works while the ECU streams, so it waits for
+     * the first byte of the answer (the real ECU does not take it back to
+     * back with the read). */
+    CHECK_EQ( ecu_next_tx( b, 8 ), 0 );
+    ecu_tick( 120 );
+    CHECK_EQ( ecu_next_tx( b, 8 ), 0 );
+    ecu_feed( 0xFF );
     CHECK_EQ( ecu_next_tx( b, 8 ), 4 ); /* then ask for the ROM ID */
     CHECK(
         ( b[0] == 0x00 ) && ( b[1] == 0xFF ) && ( b[2] == 0xFF )
         && ( b[3] == 0 )
     );
     CHECK_EQ( ecu_next_tx( b, 8 ), 0 );
-    ecu_tick( 80 + 299 );
+    ecu_tick( 120 + 299 );
     CHECK_EQ( ecu_next_tx( b, 8 ), 0 );
-    ecu_tick( 80 + 300 ); /* unanswered: asks again */
+    ecu_tick( 120 + 300 ); /* unanswered: asks again */
     CHECK_EQ( ecu_next_tx( b, 8 ), 4 );
     CHECK( b[0] == 0x00 );
+}
+
+/* An ECU that ignores the read gives the cycle up after FIRST_DATA_MS, not
+ * after the whole ROM ID timeout, and starts again with a stop. */
+static void test_ignored_id_read_is_retried_at_once( void )
+{
+    uint8_t b[8];
+
+    start( 0 );
+    CHECK_EQ( ecu_next_tx( b, 8 ), 4 ); /* stop */
+    ecu_tick( 80 );
+    CHECK_EQ( ecu_next_tx( b, 8 ), 4 ); /* read 0xFFFE */
+    ecu_tick( 80 + 299 );
+    CHECK_EQ( ecu_next_tx( b, 8 ), 0 );
+    ecu_tick( 80 + 300 );
+    CHECK_EQ( ecu_next_tx( b, 8 ), 4 );
+    CHECK_EQ( b[0], 0x12 ); /* a new cycle begins with a stop */
+}
+
+/* The real ECU leaves its ID repeating until it is stopped, so the first
+ * thing a session sees after a reset may be that stream. */
+static void test_starts_while_the_ecu_is_repeating_its_id( void )
+{
+    const uint8_t idb[3] = { 0x72, 0x36, 0x01 };
+
+    start( 0 );
+    sim.streaming = true;
+    sim.id_mode   = true;
+    sim.phase     = 3;
+    sim.next_ms   = 0;
+    sim.rom[0]    = idb[0];
+    sim.rom[1]    = idb[1];
+    sim.rom[2]    = idb[2];
+    prof          = ssm1_profile_find( 0x3672 );
+    run( 3500 );
+    CHECK( ecu_name() != NULL );
+    CHECK_EQ( ecu_id(), 0x013672u );
+    CHECK( value_ok( 0 ) );
+    CHECK_EQ( wrong_values, 0 );
 }
 
 static void test_identifies_all_six( void )
@@ -450,15 +500,6 @@ static void test_id_text_uses_upper_case_hex( void )
     CHECK_EQ( ecu_id(), 0x01ABCDu );
     ecu_id_text( text, sizeof( text ) );
     CHECK( strcmp( text, "CD.AB.01" ) == 0 );
-}
-
-static void test_id_streamed_continuously( void )
-{
-    start( 0 );
-    sim.id_continuous = true;
-    run( 2500 );
-    CHECK( ecu_name() != NULL );
-    CHECK( value_ok( 0 ) );
 }
 
 static void test_id_survives_lost_bytes_and_noise( void )
@@ -981,6 +1022,8 @@ int main( void )
 {
     test_initial_state();
     test_command_sequence();
+    test_ignored_id_read_is_retried_at_once();
+    test_starts_while_the_ecu_is_repeating_its_id();
     test_identifies_all_six();
     test_every_parameter_of_every_profile_reads();
     test_assumed_profile_shows_pages_but_is_not_identified();
@@ -990,7 +1033,6 @@ int main( void )
     test_assumed_profile_stays_when_the_ecu_is_silent();
     test_unknown_rom_id();
     test_id_text_uses_upper_case_hex();
-    test_id_streamed_continuously();
     test_id_survives_lost_bytes_and_noise();
     test_id_with_echo();
     test_ecu_powers_up_late();
