@@ -7,7 +7,7 @@
 	(title_block
 		(title "Gauge board, 38 mm round")
 		(date "2026-12-02")
-		(rev "A")
+		(rev "v0.2.0")
 		(comment 1 "Draft: parts and values need a review before ordering")
 	)
 	(lib_symbols
@@ -4015,6 +4015,235 @@
 		(pin bidirectional line (at 20.32 -22.86 180) (length 2.54) (name "P0.10_NFC2" (effects (font (size 1.27 1.27)))) (number "43" (effects (font (size 1.27 1.27)))))
 	)
 )
+		(symbol "Connector_Generic:Conn_01x05"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x05"
+			(at 0 -7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x05_1_1"
+			(rectangle
+				(start -1.27 6.35)
+				(end 1.27 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 5.207)
+				(end 0 4.953)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 5.08 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x04")
@@ -4096,7 +4325,7 @@
 		)
 		(uuid "5576d1b1-462d-46f8-91e2-2945fb3988ce")
 	)
-	(label "ECU_TX_CAR"
+	(label "ECU_TX_5V"
 		(at 33.02 50.8 180)
 		(effects
 			(font
@@ -4106,7 +4335,7 @@
 		)
 		(uuid "bc9fc300-e5d5-4f2d-8987-1f300a892d67")
 	)
-	(label "ECU_RX_CAR"
+	(label "ECU_RX_5V"
 		(at 33.02 53.34 180)
 		(effects
 			(font
@@ -6394,192 +6623,6 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 106.68 157.48 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "82facab3-5fc7-4ffe-a35e-e6055410c42d")
-		(property "Reference" "C7"
-			(at 109.22 153.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "1u X7R"
-			(at 109.22 161.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 106.68 157.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 106.68 157.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 106.68 157.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "fbe0358d-9050-4bb3-b113-daeb18c67aa5")
-		)
-		(pin "2"
-			(uuid "d1d64c05-74a3-4d1b-a183-8ab384a2d6de")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "C7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 106.68 153.67 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "661e2802-d38b-4871-8f91-fe1e7902e95a")
-		(property "Reference" "#PWR24"
-			(at 109.22 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 109.22 157.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 106.68 153.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 106.68 153.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 106.68 153.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "ac3ef252-9cb6-4ab8-abc0-ccce12d7e149")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR24")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 106.68 161.29 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "f0c38286-7350-4f9a-9d39-9d2e30572345")
-		(property "Reference" "#PWR25"
-			(at 109.22 157.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 109.22 165.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 106.68 161.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 106.68 161.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 106.68 161.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "582c65b7-6b09-4625-b022-3bbf516dfe3b")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR25")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
 		(at 121.92 157.48 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -7601,444 +7644,6 @@
 		(uuid "a76519d4-93e3-4423-8a26-454310270249")
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 119.38 215.9 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "847d9b1e-408f-4015-8ce1-de4e530f9f69")
-		(property "Reference" "R5"
-			(at 121.92 212.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "0R"
-			(at 121.92 219.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 119.38 215.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 119.38 215.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 119.38 215.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "077f06ba-0696-4a8f-a6af-8cd61acf666e")
-		)
-		(pin "2"
-			(uuid "587d1b38-7fd5-4fae-bdbe-753d43444686")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "R5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "ECU_RX_5V"
-		(at 119.38 212.09 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3172d9d2-b811-473a-8fe9-f467b914dda6")
-	)
-	(label "ECU_RX_CAR"
-		(at 119.38 219.71 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "2ebdcc43-e268-46c9-b11d-20ce8116d2ba")
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 119.38 256.54 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "318ec42b-5b9a-4a3e-86ab-b8dd993027c6")
-		(property "Reference" "R6"
-			(at 121.92 252.73 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "0R"
-			(at 121.92 260.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 119.38 256.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 119.38 256.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 119.38 256.54 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "963e96ea-636d-4d85-a887-5d9009e800d8")
-		)
-		(pin "2"
-			(uuid "6a7da5fb-8280-40c5-89cd-3d451638a077")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "R6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "ECU_TX_CAR"
-		(at 119.38 252.73 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b3adc994-fec1-46c5-911c-e73082fa5ec7")
-	)
-	(label "ECU_TX_5V"
-		(at 119.38 260.35 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "33e9f81c-406a-4715-a666-e0a911067a04")
-	)
-	(symbol
-		(lib_id "Switch:SW_Push")
-		(at 330.2 127 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "bb53ada6-6c0c-46a0-8410-a2fa21c57ec4")
-		(property "Reference" "SW1"
-			(at 332.74 123.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "NEXT"
-			(at 332.74 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_EVQP7C"
-			(at 330.2 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 330.2 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 330.2 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "ae6a2320-432e-40ec-99a3-326aaf4f3dfa")
-		)
-		(pin "2"
-			(uuid "d40b2c40-87cf-41cc-9356-867e2e1b0cb2")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "SW1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "BTN_NEXT"
-		(at 325.12 127 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a1655fe5-27b1-4376-abf8-de8a792f0493")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 335.28 127 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "66d394cb-607b-4060-bbd1-7372a08ec976")
-		(property "Reference" "#PWR34"
-			(at 337.82 123.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 337.82 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 335.28 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 335.28 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 335.28 127 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "706c33a4-8c0b-4d0b-af69-10500fd2a8f7")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR34")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Switch:SW_Push")
-		(at 330.2 147.32 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "1bb1fe94-a88e-4d69-881f-b7324ff6e5e1")
-		(property "Reference" "SW2"
-			(at 332.74 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "ACTION"
-			(at 332.74 151.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_EVQP7C"
-			(at 330.2 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 330.2 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 330.2 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "eb98c277-7efa-462a-b11d-bb7cf34cf230")
-		)
-		(pin "2"
-			(uuid "b7ff81f1-70a5-4ad9-bb00-b192e6a4a932")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "SW2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "BTN_ACTION"
-		(at 325.12 147.32 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "460112be-cc26-46b3-ac95-6afdb6092649")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 335.28 147.32 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "5ce71f89-06c3-4d94-8da5-72754f1ffb13")
-		(property "Reference" "#PWR35"
-			(at 337.82 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 337.82 151.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 335.28 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 335.28 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 335.28 147.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "81502207-aecc-46a4-9e00-2e91f5c7a2d1")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR35")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 190.5 40.64 0)
 		(unit 1)
@@ -8411,276 +8016,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Jumper:SolderJumper_2_Bridged")
-		(at 190.5 55.88 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "adab618e-a6de-4117-a9b7-aa7a25bdab0c")
-		(property "Reference" "JP1"
-			(at 193.04 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "VBUS 5V"
-			(at 193.04 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm"
-			(at 190.5 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 190.5 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "36d189b2-0679-43e3-9558-6ce2f699564e")
-		)
-		(pin "2"
-			(uuid "31d065f5-dad9-4d95-a97c-fc3bd4e3085f")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "JP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 186.69 55.88 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "31fd7c5b-61d7-4232-878b-f09161fc35a9")
-		(property "Reference" "#PWR54"
-			(at 189.23 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "+5V"
-			(at 189.23 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 186.69 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 186.69 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 186.69 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "817240ac-5c47-4691-8ae6-3ee77fc9eee6")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR54")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "NRF_VBUS"
-		(at 194.31 55.88 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ad873d71-4b47-42ee-87e4-023277236736")
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 223.52 55.88 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "5bf8eb60-7f57-46ab-9453-d5bbdf2858f5")
-		(property "Reference" "C9"
-			(at 226.06 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "10u 10V"
-			(at 226.06 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 223.52 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 223.52 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 223.52 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "001a7df9-5fb7-4ac0-af3f-ef8ab2be05eb")
-		)
-		(pin "2"
-			(uuid "aba1d469-b7d5-4c7b-aa2f-a04711e59fa4")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "C9")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "NRF_VBUS"
-		(at 223.52 52.07 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e9ced6cd-0a83-4312-9a4b-ed1758149f84")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 223.52 59.69 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "4daee78e-491f-434c-afaa-0f8f7ffa79bf")
-		(property "Reference" "#PWR55"
-			(at 226.06 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 226.06 63.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 223.52 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 223.52 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 223.52 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5e49e724-3839-4ed4-ba2d-b0c5b05ae6c4")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR55")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+12V")
 		(at 180.34 40.64 0)
 		(unit 1)
@@ -9046,77 +8381,6 @@
 			)
 		)
 	)
-	(label "NRF_VBUS"
-		(at 205.74 55.88 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e9734789-001f-4b91-ab11-0ce5ec51f86b")
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 205.74 55.88 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "0abf7293-53dd-48f2-b7a8-87f0420e3409")
-		(property "Reference" "#FLG66"
-			(at 208.28 52.07 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 208.28 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 205.74 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 205.74 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 205.74 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7cdabd6d-a2ae-437a-a04f-b0d16e5d1426")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#FLG66")
-					(unit 1)
-				)
-			)
-		)
-	)
 	(text "12 V INPUT AND PROTECTION"
 		(exclude_from_sim no)
 		(at 30.48 27.94 0)
@@ -9201,7 +8465,7 @@
 		)
 		(uuid "bbdc50f6-5d2b-4a9f-9794-b5d3282cc508")
 	)
-	(text "BUTTONS"
+	(text "KNOB AND PROGRAMMING"
 		(exclude_from_sim no)
 		(at 320.04 111.76 0)
 		(effects
@@ -9224,463 +8488,6 @@
 			(justify left bottom)
 		)
 		(uuid "943d1459-4bfb-4601-9c03-11a9e7a681fb")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 160.02 254.0 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "1bcc9b11-e385-420a-a528-1dbd39b0ae3f")
-		(property "Reference" "TP1"
-			(at 162.56 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "SWDIO"
-			(at 162.56 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 160.02 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 160.02 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 160.02 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "c9e805d7-7a63-4b32-9c73-f27b9a26ccb7")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "TP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "SWDIO"
-		(at 160.02 254.0 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "dc7a342f-f88c-414a-bec5-0febd1b04657")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 177.8 254.0 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "5384f844-0b58-4fc5-a2bb-2e9c01cde03c")
-		(property "Reference" "TP2"
-			(at 180.34 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "SWDCLK"
-			(at 180.34 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 177.8 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 177.8 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 177.8 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "1b93d431-8c54-44f4-9fcf-ffb2e8b050ea")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "TP2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "SWDCLK"
-		(at 177.8 254.0 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1b376f76-e557-4ecb-832c-99b601ae455e")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 195.58 254.0 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "29d91cea-78bf-44ed-890b-41e3158d6c31")
-		(property "Reference" "TP3"
-			(at 198.12 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "NRESET"
-			(at 198.12 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 195.58 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 195.58 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 195.58 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "d07d4976-b70e-4187-8d6c-d4c861d43ea2")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "TP3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "NRESET"
-		(at 195.58 254.0 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "bb6ed2f2-3c8d-4e9b-a656-51d441017561")
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 213.36 254.0 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "c442b270-1c7f-493e-9996-69b120cbba27")
-		(property "Reference" "TP4"
-			(at 215.9 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 215.9 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 213.36 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 213.36 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 213.36 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5f0d38c0-db05-4591-b862-6cadd260287a")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "TP4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 213.36 254.0 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "edb8ee66-c403-4659-b746-54234f754ac6")
-		(property "Reference" "#PWR904"
-			(at 215.9 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 215.9 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 213.36 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 213.36 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 213.36 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "cb07c15d-87a9-4d74-890c-c15d4ff21f3d")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR904")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 231.14 254.0 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "1dae6b33-0136-4d03-9b98-20c9460ccc41")
-		(property "Reference" "TP5"
-			(at 233.68 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 233.68 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 231.14 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 231.14 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 231.14 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "c15adebe-7fcc-43e5-a26f-274aa48cc8ba")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "TP5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 231.14 254.0 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "0dd3105a-df1f-449b-84ff-5497d91e35ee")
-		(property "Reference" "#PWR905"
-			(at 233.68 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 233.68 257.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 231.14 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 231.14 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 231.14 254.0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "d92b54ab-d165-447d-be78-a6f792efb9db")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR905")
-					(unit 1)
-				)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -10176,202 +8983,6 @@
 			)
 		)
 	)
-	(label "BL_A"
-		(at 325.12 66.04 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f30b7c56-3622-4d27-9110-baf9ef97d0a8")
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 325.12 68.58 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "1bbf0c41-2626-47bb-b7a0-6fbd9079c1e5")
-		(property "Reference" "#PWR951"
-			(at 327.66 64.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 327.66 72.39 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 325.12 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 325.12 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 325.12 68.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "c9dbb1f4-6f3c-4aeb-8d33-5cc9e774e52b")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR951")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "DISP_CS"
-		(at 325.12 71.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f93292d1-6146-4bc7-a65a-9e6db70ebba0")
-	)
-	(label "DISP_RST"
-		(at 325.12 73.66 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "b4a54c9e-c74c-4df8-8758-f1a02ed3c670")
-	)
-	(label "DISP_SCK"
-		(at 325.12 76.2 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "8bf84883-d0e1-44e4-9a4c-3ff4dfc0afa7")
-	)
-	(label "DISP_MOSI"
-		(at 325.12 78.74 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f786d985-dc6c-47b7-95e4-e0f8af72c33a")
-	)
-	(label "DISP_DC"
-		(at 325.12 81.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "0da5bd7f-e97f-4de2-8b04-aff30b3b4852")
-	)
-	(no_connect
-		(at 325.12 83.82)
-		(uuid "1ea74664-b884-434a-b836-da1adb587ac1")
-	)
-	(label "BL_K"
-		(at 325.12 86.36 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1286a262-9ef1-4329-b741-d0057472b86b")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 325.12 88.9 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "08e9fae2-fc3f-4136-9740-d28f6054edc7")
-		(property "Reference" "#PWR952"
-			(at 327.66 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 327.66 92.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 325.12 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 325.12 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 325.12 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "cd8f054f-d753-4a49-85ee-2684cfac9036")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR952")
-					(unit 1)
-				)
-			)
-		)
-	)
 	(symbol
 		(lib_id "Device:R")
 		(at 360.68 76.2 0)
@@ -10389,7 +9000,7 @@
 				) (justify left)
 			)
 		)
-		(property "Value" "30"
+		(property "Value" "33 1/4W"
 			(at 363.22 80.01 0)
 			(effects
 				(font
@@ -10397,7 +9008,7 @@
 				) (justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 360.68 76.2 0)
 			(effects
 				(font
@@ -10431,137 +9042,6 @@
 			(project "gauge_round"
 				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
 					(reference "R7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 373.38 66.04 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "2a963f2f-3c71-4274-be07-a1d76a06dc79")
-		(property "Reference" "R8"
-			(at 375.92 62.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 375.92 69.85 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 373.38 66.04 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 373.38 66.04 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 373.38 66.04 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7f2dd825-122d-40a0-a71c-ca88989dd593")
-		)
-		(pin "2"
-			(uuid "fe8341c3-9349-42fc-b8f4-613e047d5297")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "R8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Transistor_FET:BSS138")
-		(at 386.08 83.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c082643a-c24b-47cc-810d-5257a13a1328")
-		(property "Reference" "Q3"
-			(at 388.62 80.01 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Value" "BSS138"
-			(at 388.62 87.63 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 386.08 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 386.08 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 386.08 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "b9ececba-f56b-468a-b3c3-63e82c3de89c")
-		)
-		(pin "3"
-			(uuid "de78e98f-71a8-4c73-a127-fa4f201bd67f")
-		)
-		(pin "2"
-			(uuid "0b77d4b8-d1eb-4152-849b-cd7b9cc53d43")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "Q3")
 					(unit 1)
 				)
 			)
@@ -10637,158 +9117,6 @@
 			(justify left bottom)
 		)
 		(uuid "6df65078-d5cf-4b54-a25c-5593c14ce972")
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 373.38 62.23 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "ecd7965f-85ac-4de7-84e8-57c7c6550243")
-		(property "Reference" "#PWR954"
-			(at 375.92 58.42 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 375.92 66.04 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 373.38 62.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 373.38 62.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 373.38 62.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "f719c1dc-9afd-4dab-a2c2-f17e03fb4d99")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR954")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "DISP_BL"
-		(at 373.38 69.85 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9596a19a-82fa-435f-8c37-d2b62847f24e")
-	)
-	(label "DISP_BL"
-		(at 381.0 83.82 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "4ac233de-081c-456c-bee2-1a89bd43d6b9")
-	)
-	(label "BL_K"
-		(at 388.62 78.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "52f217e3-c8bc-44c4-81d2-325b3b41bbe5")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 388.62 88.9 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "14362ff2-de09-4a67-9f89-44e1dc149824")
-		(property "Reference" "#PWR955"
-			(at 391.16 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left) (hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 391.16 92.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 388.62 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 388.62 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 388.62 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				) (hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "3b3d720e-9269-4668-bbd0-0625360c56fc")
-		)
-		(instances
-			(project "gauge_round"
-				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
-					(reference "#PWR955")
-					(unit 1)
-				)
-			)
-		)
 	)
 	(symbol
 		(lib_id "gauge:E73-2G4M08S1C")
@@ -11063,16 +9391,6 @@
 		)
 		(uuid "16dcbf97-8848-44ec-897f-662dec2bfc3d")
 	)
-	(label "DISP_BL"
-		(at 213.36 121.92 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a9243e21-5ea0-4fa4-b1e9-f9855f317a83")
-	)
 	(no_connect
 		(at 213.36 124.46)
 		(uuid "7e0c6681-77e7-4e86-aa12-d723cc9600d8")
@@ -11124,10 +9442,6 @@
 			(justify right bottom)
 		)
 		(uuid "c62adc2c-c62f-49a9-ad9e-d269a83e277f")
-	)
-	(no_connect
-		(at 213.36 142.24)
-		(uuid "d91dfa08-bc97-4ebd-ae3e-7165efe5375a")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -11190,7 +9504,7 @@
 			)
 		)
 	)
-	(label "BTN_ACTION"
+	(label "ENC_SW"
 		(at 213.36 147.32 180)
 		(effects
 			(font
@@ -11261,7 +9575,7 @@
 			)
 		)
 	)
-	(label "BTN_NEXT"
+	(label "ENC_A"
 		(at 213.36 152.4 180)
 		(effects
 			(font
@@ -11407,16 +9721,6 @@
 		)
 		(uuid "faf24036-ee43-4a48-904d-239b91da0d95")
 	)
-	(label "NRF_VBUS"
-		(at 254.0 109.22 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "103ca742-3d2a-4e42-a9b5-7db25d9a493a")
-	)
 	(no_connect
 		(at 254.0 111.76)
 		(uuid "ef7509b2-9104-46ea-9f32-a1f9254d20a4")
@@ -11511,4 +9815,719 @@
 		)
 	)
 	(embedded_fonts no)
+	(no_connect
+		(at 254 109.22)
+		(uuid "b00a4f37-3ef8-48c9-86fc-4b607021f630")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 325.12 66.04 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "1ddc819f-3a2b-4ae4-b2a9-bf41aee6d666")
+		(property "Reference" "#PWR975"
+			(at 327.66 62.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 327.66 69.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "006b7832-4c75-4bc2-b975-8a8c5f4a6da5")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR975")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 325.12 68.58 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "51948050-8b58-41b9-b7d6-f05f34b95bf5")
+		(property "Reference" "#PWR976"
+			(at 327.66 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 327.66 72.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "eeae51c5-913d-4d4f-ad74-b093c9b98605")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR976")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(no_connect
+		(at 325.12 71.12)
+		(uuid "7c672af2-ffd0-444c-b4ee-8a20dd2fd690")
+	)
+	(label "DISP_DC"
+		(at 325.12 73.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "18a252a6-98ca-4540-9d44-092568d3d7cf")
+	)
+	(label "DISP_MOSI"
+		(at 325.12 76.2 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "74311c6f-e4d3-44be-9530-b537620ec4a5")
+	)
+	(label "DISP_SCK"
+		(at 325.12 78.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8822c3d3-ba56-41c1-993d-9a55329006ab")
+	)
+	(label "DISP_RST"
+		(at 325.12 81.28 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "26e6b63f-d48f-493b-ac58-5c25f4467871")
+	)
+	(label "DISP_CS"
+		(at 325.12 83.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e64d93d3-655b-4d65-9622-298436f19700")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 325.12 86.36 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "049bcc5c-cb60-4635-bbf3-fd8c3a4a5df6")
+		(property "Reference" "#PWR977"
+			(at 327.66 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 327.66 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6a7ecff1-1889-472e-90cc-171fcf929c67")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR977")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "BL_A"
+		(at 325.12 88.9 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6b771b08-740e-4f03-87c5-99e720949f86")
+	)
+	(no_connect
+		(at 213.36 121.92)
+		(uuid "628ba4ec-e2ae-4e88-8b8f-aaf3699f1763")
+	)
+	(label "ENC_B"
+		(at 213.36 142.24 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "80fa1840-cc0b-4b84-b867-590bf56c5c6f")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 330.2 129.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8326e0b8-b1ba-4940-9de4-3c7d28fd05fc")
+		(property "Reference" "J2"
+			(at 332.74 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Value" "KNOB GND 3V3 SW A B"
+			(at 332.74 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_PH_B5B-PH-K_1x05_P2.00mm_Vertical"
+			(at 330.2 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 330.2 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 330.2 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f52ae1c3-c208-4604-8a79-457b3474b12c")
+		)
+		(pin "2"
+			(uuid "4ba28fb0-acb5-47f0-8465-d19ce6a13a3c")
+		)
+		(pin "3"
+			(uuid "cf749a3b-520d-4ea2-a4e8-2a6b9382251b")
+		)
+		(pin "4"
+			(uuid "59a97ecd-dfe6-4252-bc0d-2196d23dae6f")
+		)
+		(pin "5"
+			(uuid "9367fc58-122b-4ddc-a592-ae73c072f166")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 325.12 124.46 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "bb19125e-517e-49fd-8d43-ae995c7ee743")
+		(property "Reference" "#PWR978"
+			(at 327.66 120.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 327.66 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "107f23fb-1dab-412b-bbfe-7fba7153570f")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR978")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 325.12 127 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "3866cacf-fc90-43cb-9031-a0d0ffba0522")
+		(property "Reference" "#PWR979"
+			(at 327.66 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 327.66 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "356b099c-f754-4b63-9d04-fa372c205ef6")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR979")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "ENC_SW"
+		(at 325.12 129.54 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0daa5f57-2ba0-4ae9-aff5-4fa46215316a")
+	)
+	(label "ENC_A"
+		(at 325.12 132.08 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d4113edc-a5fa-4843-87ad-6f51429a9c65")
+	)
+	(label "ENC_B"
+		(at 325.12 134.62 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "422e3189-7d6e-4b00-83bc-c0550d04fbe3")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 330.2 154.94 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "cabeffae-744d-40a8-af3e-5235eef3fbea")
+		(property "Reference" "J3"
+			(at 332.74 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Value" "PROG 3V3 IO CK G RS"
+			(at 332.74 158.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+			(at 330.2 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 330.2 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 330.2 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d2ef7157-0447-4376-880e-f034b2d5354c")
+		)
+		(pin "2"
+			(uuid "34cd872a-bb02-4fc2-9fe5-bb30a0c8f508")
+		)
+		(pin "3"
+			(uuid "e41912d5-a5d1-4cc1-9a69-8094c85f244b")
+		)
+		(pin "4"
+			(uuid "eb4ca14c-0772-4263-98ea-8f05d0e5da5d")
+		)
+		(pin "5"
+			(uuid "3387c161-b170-4878-9ef2-95c0c1ff933e")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 325.12 149.86 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "0d8659f5-544e-43f5-8d0a-eec265d9d3bf")
+		(property "Reference" "#PWR980"
+			(at 327.66 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 327.66 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 149.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 149.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 149.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "0be09eb5-58b3-40e2-96ff-a1741b625ef0")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR980")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SWDIO"
+		(at 325.12 152.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a4cb9e33-73c6-4c8b-a295-45f5e8aadcf9")
+	)
+	(label "SWDCLK"
+		(at 325.12 154.94 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fbb42eb3-5154-4ea7-89bc-d8b860d09a9b")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 325.12 157.48 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "6b6be63a-e940-4dfc-a05c-21938c641fa0")
+		(property "Reference" "#PWR981"
+			(at 327.66 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left) (hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 327.66 161.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 325.12 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 325.12 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 325.12 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				) (hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cf7f7a4e-aa98-4f89-afae-3ae969ce06fd")
+		)
+		(instances
+			(project "gauge_round"
+				(path "/3a268008-7b99-42ba-bef1-9fecc0f06596"
+					(reference "#PWR981")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "NRESET"
+		(at 325.12 160.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d24bafec-5818-471f-b940-1fc64fe55d32")
+	)
 )
