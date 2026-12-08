@@ -1,4 +1,5 @@
-set(GC9A01_SOURCES gc9a01.c)
+# The drawing code is shared by every panel driver (see ../panel_spi.h).
+set(GC9A01_SOURCES gc9a01.c ../panel_spi.c)
 
 if(COMMAND zephyr_library_named)
   zephyr_library_named(gc9a01)

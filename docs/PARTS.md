@@ -10,7 +10,7 @@ are flagged so you don't treat a guess as a spec.
 | Part | Spec | Qty | Notes |
 | --- | --- | --- | --- |
 | nRF52840 DK | Nordic nRF52840-DK | 1 | The board every build in this repo targets (`nrf52840dk/nrf52840`). |
-| Round display panel | GC9A01 driver, SPI, 240x240 | 1 | `firmware/lib/display/gc9a01` is written for this exact driver chip; "1.28 inch round LCD GC9A01" modules are the common form these ship in. None on the bench yet (see `bsp/nrf52840dk/board.overlay`'s comment). |
+| Round display panel | GC9A01 driver, SPI, 240x240 | 1 | `firmware/lib/display/gc9a01` is written for this exact driver chip; "1.28 inch round LCD GC9A01" modules are the common form these ship in. None on the bench yet (see `bsp/nrf52840dk/board.overlay`'s comment). The 1.5 inch 360x360 panel TFT-H015A05ZNIST3N10 (ST77916) can be used instead: build with `-DDISPLAY_DRIVER=st77916` (`firmware/lib/display/st77916`, not yet tried on a panel). |
 
 ## ECU connection — **not pinned in the repo, needs selecting**
 
