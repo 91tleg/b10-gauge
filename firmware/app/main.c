@@ -22,7 +22,6 @@
 /* Yield without delaying a 1953 baud byte. */
 #define LOOP_DELAY_MS ( 1u )
 
-/* cppcheck-suppress misra-c2012-8.6 ; separate application firmware */
 int main( void )
 {
     /* No backlight line wired yet (see bsp.h); backlight is left at its
