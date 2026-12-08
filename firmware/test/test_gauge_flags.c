@@ -181,7 +181,7 @@ hal_status_t hal_nvm_save(
         theme_saves++;
         ( void )memcpy( &saved_theme_value, data, len );
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* A gauge that has run before: every stored value reads as 0, so the first
@@ -201,7 +201,7 @@ hal_status_t hal_nvm_load(
         data, &zero, ( max < sizeof( zero ) ) ? max : sizeof( zero )
     );
     *len = sizeof( zero );
-    return ( max >= sizeof( zero ) ) ? HAL_OK : HAL_ERR_INVALID;
+    return ( max >= sizeof( zero ) ) ? HAL_STATUS_OK : HAL_ERR_INVALID;
 }
 
 hal_status_t hal_gpio_open(
@@ -211,13 +211,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 static uint32_t now;
@@ -250,7 +250,7 @@ bool hal_gpio_take_edge(
 hal_status_t display_init( const display_pins_t * pins )
 {
     ( void )pins;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* Whether the first frame was already drawn when the panel was turned on. */
@@ -262,7 +262,7 @@ hal_status_t display_on( void )
 {
     frame_was_ready_at_display_on = ( frames_drawn > 0u );
     frames_at_display_on          = frames_drawn;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* The page currently on screen: the last widget set text_init was given. */

@@ -130,7 +130,7 @@ hal_status_t hal_nvm_save(
     {
         ( void )memcpy( &nvm_saved_value, data, len );
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* Tests can provide a stored selection before the first poll. */
@@ -151,7 +151,7 @@ hal_status_t hal_nvm_load(
     {
         ( void )memcpy( data, &nvm_load_value, sizeof( nvm_load_value ) );
         *len   = sizeof( nvm_load_value );
-        status = HAL_OK;
+        status = HAL_STATUS_OK;
     }
     return status;
 }
@@ -163,7 +163,7 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* One pending edge per button, consumed by the next poll. */
@@ -180,7 +180,7 @@ static fake_edge_t action_edge;
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 bool hal_gpio_take_edge(
@@ -204,12 +204,12 @@ bool hal_gpio_take_edge(
 hal_status_t display_init( const display_pins_t * pins )
 {
     ( void )pins;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t display_on( void )
 {
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 void text_init(

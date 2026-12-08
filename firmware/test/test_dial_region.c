@@ -61,7 +61,7 @@ hal_status_t display_blit(
             shadow[y + row][x + col] = pixels[( ( size_t )row * w ) + col];
         }
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t display_clear( uint16_t color_rgb565 )
@@ -73,7 +73,7 @@ hal_status_t display_clear( uint16_t color_rgb565 )
             shadow[row][col] = color_rgb565;
         }
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* One value per degree of sweep, so value v is exactly angle 135 + v. */

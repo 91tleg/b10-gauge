@@ -90,7 +90,7 @@ jobs:
 
   misra:
     # Direct source scan, no build required: every file here is plain
-    # C99 with zero Zephyr dependency except firmware/hal/nrf52/*.c and
+    # C99 with zero Zephyr dependency except firmware/hal/*/*.c and
     # firmware/app/fw_info.c (both excluded below), which need real
     # devicetree/Kconfig headers from an actual west build to
     # type-check correctly. Run tools/check-misra.sh against a real

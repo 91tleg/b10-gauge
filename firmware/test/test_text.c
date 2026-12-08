@@ -29,14 +29,14 @@ hal_status_t display_blit(
         top_row_w = w;
     }
     blit_calls++;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t display_clear( uint16_t color_rgb565 )
 {
     ( void )color_rgb565;
     clear_calls++;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 static const char * source_text = "RPM";

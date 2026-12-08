@@ -110,7 +110,7 @@ static inline void trace( const char * what )
     }
 }
 
-static hal_status_t uart_open_result = HAL_OK;
+static hal_status_t uart_open_result = HAL_STATUS_OK;
 
 hal_status_t hal_uart_open(
     hal_uart_id_t id,
@@ -280,13 +280,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 bool hal_gpio_take_edge(
@@ -367,13 +367,13 @@ static inline bool nvm_read_file( nvm_item_t * items )
 
 hal_status_t hal_nvm_init( void )
 {
-    hal_status_t status = HAL_OK;
+    hal_status_t status = HAL_STATUS_OK;
 
     trace( "nvm init" );
     if ( nvm_load_file )
     {
         nvm_file_loaded = nvm_read_file( nvm_items );
-        status          = nvm_file_loaded ? HAL_OK : HAL_ERR_IO;
+        status          = nvm_file_loaded ? HAL_STATUS_OK : HAL_ERR_IO;
     }
     return status;
 }
@@ -405,7 +405,7 @@ hal_status_t hal_nvm_save(
 )
 {
     nvm_item_t * slot   = NULL;
-    hal_status_t status = HAL_OK;
+    hal_status_t status = HAL_STATUS_OK;
 
     for ( size_t i = 0; ( slot == NULL ) && ( i < 6u ); i++ )
     {
@@ -428,7 +428,7 @@ hal_status_t hal_nvm_save(
         ( void )memcpy( slot->data, data, len );
         slot->len  = len;
         slot->used = true;
-        status     = nvm_flush() ? HAL_OK : HAL_ERR_IO;
+        status     = nvm_flush() ? HAL_STATUS_OK : HAL_ERR_IO;
     }
     return status;
 }
@@ -450,7 +450,7 @@ hal_status_t hal_nvm_load(
 
             ( void )memcpy( data, nvm_items[i].data, n );
             *len   = nvm_items[i].len;
-            status = HAL_OK;
+            status = HAL_STATUS_OK;
         }
     }
     return status;
@@ -486,7 +486,7 @@ static inline bool logged( const char * text )
 
 static unsigned frames_drawn;
 
-static hal_status_t display_init_result = HAL_OK;
+static hal_status_t display_init_result = HAL_STATUS_OK;
 
 hal_status_t display_init( const display_pins_t * pins )
 {
@@ -518,7 +518,7 @@ hal_status_t display_on( void )
     on_was_dial = last_init_was_dial;
     on_dial     = dial_cfg;
     ( void )memcpy( on_row0, first_frame[0], sizeof( on_row0 ) );
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 void text_init(
@@ -658,7 +658,7 @@ static inline void boot_fresh( uint16_t key )
 
     sim_reset( key );
     ( void )hal_nvm_init();
-    CHECK_EQ( ecu_io_init( 0u ), HAL_OK );
+    CHECK_EQ( ecu_io_init( 0u ), HAL_STATUS_OK );
     ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
 }
 

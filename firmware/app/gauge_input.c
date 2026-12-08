@@ -224,11 +224,11 @@ void gauge_input_init(
     action_btn.id = action;
     ( void )hal_gpio_open( next_btn.id, HAL_GPIO_INPUT );
     ( void )hal_gpio_open( action_btn.id, HAL_GPIO_INPUT );
-    if ( hal_gpio_watch( next_btn.id ) != HAL_OK )
+    if ( hal_gpio_watch( next_btn.id ) != HAL_STATUS_OK )
     {
         hal_log_write( "next btn watch failed" );
     }
-    if ( hal_gpio_watch( action_btn.id ) != HAL_OK )
+    if ( hal_gpio_watch( action_btn.id ) != HAL_STATUS_OK )
     {
         hal_log_write( "action btn watch failed" );
     }

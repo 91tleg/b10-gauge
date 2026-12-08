@@ -25,7 +25,7 @@ static void ( *script )( uint32_t at_ms );
 static unsigned wdt_starts;
 static uint32_t wdt_timeout;
 static unsigned wdt_feeds;
-static hal_status_t wdt_result = HAL_OK;
+static hal_status_t wdt_result = HAL_STATUS_OK;
 
 hal_status_t hal_wdt_start( uint32_t timeout_ms )
 {

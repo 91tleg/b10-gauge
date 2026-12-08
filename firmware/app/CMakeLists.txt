@@ -1,15 +1,27 @@
 # west build -b nrf52840dk/nrf52840 firmware/app -d firmware/build
+# The STM32F411 build needs ST's driver module too (see README.md).
 cmake_minimum_required(VERSION 3.20.0)
 
-if(NOT HAL_CHIP)
+# west's -b picks the chip's HAL folder and the board's pins and settings. The
+# files have to be named before the full find_package(Zephyr) below, and
+# sysbuild makes BOARD readable only once these two modules have loaded.
+find_package(Zephyr REQUIRED COMPONENTS extensions basic_settings
+             HINTS $ENV{ZEPHYR_BASE})
+zephyr_get(BOARD)
+if(BOARD MATCHES "^nrf52840dk")
   set(HAL_CHIP nrf52)
-endif()
-if(NOT BSP_BOARD)
   set(BSP_BOARD nrf52840dk)
+elseif(BOARD MATCHES "^nucleo_f411re")
+  set(HAL_CHIP stm32f4)
+  set(BSP_BOARD nucleo_f411re)
+else()
+  message(FATAL_ERROR "BOARD='${BOARD}' is not nrf52840dk or nucleo_f411re")
 endif()
 
-# Must be named before find_package(Zephyr).
-set(DTC_OVERLAY_FILE ${CMAKE_CURRENT_LIST_DIR}/../bsp/${BSP_BOARD}/board.overlay)
+# board.conf adds what only that board needs to prj.conf.
+set(BSP_DIR ${CMAKE_CURRENT_LIST_DIR}/../bsp/${BSP_BOARD})
+set(DTC_OVERLAY_FILE ${BSP_DIR}/board.overlay)
+set(CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/prj.conf ${BSP_DIR}/board.conf)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(ssmtron)

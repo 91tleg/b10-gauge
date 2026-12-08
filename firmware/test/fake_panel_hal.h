@@ -48,7 +48,7 @@ hal_status_t hal_gpio_open(
     {
         backlight_opens++;
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 void hal_gpio_write(
@@ -78,7 +78,7 @@ hal_status_t hal_spi_open(
 {
     ( void )id;
     opened_hz = cfg->freq_hz;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_spi_transfer(
@@ -114,7 +114,7 @@ hal_status_t hal_spi_transfer(
         waited_ms[cmd_count] = 0u;
         cmd_count++;
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 void hal_delay_ms( uint32_t ms )

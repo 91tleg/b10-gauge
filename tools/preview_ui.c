@@ -208,7 +208,7 @@ hal_status_t hal_nvm_save(const char *key, const void *data, size_t len) {
   (void)key;
   (void)data;
   (void)len;
-  return HAL_OK;
+  return HAL_STATUS_OK;
 }
 
 hal_status_t hal_nvm_load(const char *key, void *data, size_t max,
@@ -227,18 +227,18 @@ hal_status_t hal_nvm_load(const char *key, void *data, size_t max,
   }
   (void)memcpy(data, &saved, sizeof(saved));
   *len = sizeof(saved);
-  return HAL_OK;
+  return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_open(hal_gpio_id_t id, hal_gpio_mode_t mode) {
   (void)id;
   (void)mode;
-  return HAL_OK;
+  return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch(hal_gpio_id_t id) {
   (void)id;
-  return HAL_OK;
+  return HAL_STATUS_OK;
 }
 
 bool hal_gpio_take_edge(hal_gpio_id_t id, bool *level, uint32_t *timestamp_ms) {
@@ -262,13 +262,13 @@ hal_status_t display_init(const display_pins_t *pins) {
   return display_clear(0u);
 }
 
-hal_status_t display_on(void) { return HAL_OK; }
+hal_status_t display_on(void) { return HAL_STATUS_OK; }
 
 hal_status_t display_clear(uint16_t color_rgb565) {
   for (size_t i = 0; i < (PANEL_W * PANEL_H); i++) {
     frame[i] = color_rgb565;
   }
-  return HAL_OK;
+  return HAL_STATUS_OK;
 }
 
 hal_status_t display_blit(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
@@ -283,7 +283,7 @@ hal_status_t display_blit(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
           pixels[((size_t)row * w) + col];
     }
   }
-  return HAL_OK;
+  return HAL_STATUS_OK;
 }
 
 static bool choose_scene(const char *scene) {
@@ -497,7 +497,7 @@ int main(int argc, char **argv) {
   if (argc == 4) {
     polls = (unsigned)strtoul(argv[3], NULL, 10);
   }
-  if (gauge_init(&pins, NEXT_ID, ACTION_ID) != HAL_OK) {
+  if (gauge_init(&pins, NEXT_ID, ACTION_ID) != HAL_STATUS_OK) {
     return 1;
   }
   if (strncmp(scene, "anim_", 5u) == 0) {

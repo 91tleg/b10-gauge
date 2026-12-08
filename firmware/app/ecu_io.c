@@ -52,7 +52,7 @@ hal_status_t ecu_io_init( hal_uart_id_t uart )
     const hal_uart_cfg_t cfg = uart_config();
     hal_status_t status      = hal_uart_open( uart, &cfg );
 
-    if ( status == HAL_OK )
+    if ( status == HAL_STATUS_OK )
     {
         uart_id = uart;
         ecu_init();

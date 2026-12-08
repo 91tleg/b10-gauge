@@ -141,7 +141,7 @@ static void reset( void )
     inited      = false;
     rx_head     = 0;
     rx_tail     = 0;
-    open_result = HAL_OK;
+    open_result = HAL_STATUS_OK;
     open_calls  = 0;
     written_len = 0;
     tx_len      = 0;
@@ -165,7 +165,7 @@ static void queue_error( void )
 static void test_init_applies_the_protocols_link_config( void )
 {
     reset();
-    CHECK_EQ( ecu_io_init( 3 ), HAL_OK );
+    CHECK_EQ( ecu_io_init( 3 ), HAL_STATUS_OK );
     CHECK_EQ( opened_id, 3 );
     CHECK_EQ( opened_cfg.baud, 1953 );
     CHECK_EQ( opened_cfg.data_bits, 8 );

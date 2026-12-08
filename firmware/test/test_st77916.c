@@ -15,7 +15,7 @@ static void test_init_follows_the_manual_and_leaves_the_panel_off( void )
 
     cmd_count = 0u;
     forget_wire();
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK_EQ( cmd_count, MANUAL_COMMANDS );
     CHECK( xfer_count < XFER_MAX ); /* nothing fell off the log */
 
@@ -36,7 +36,7 @@ static void test_init_follows_the_manual_and_leaves_the_panel_off( void )
     CHECK_EQ( waits, 400u );
     CHECK( !backlight_level );
 
-    CHECK_EQ( display_on(), HAL_OK );
+    CHECK_EQ( display_on(), HAL_STATUS_OK );
     CHECK_EQ( cmd_log[MANUAL_COMMANDS], 0x29u );
     CHECK( backlight_level );
 }
@@ -46,10 +46,10 @@ static void test_the_bus_clock_stays_within_the_panels_limit( void )
     display_pins_t pins = pins_with( false );
 
     pins.spi_hz = 32000000u;
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK_EQ( opened_hz, 15000000u );
     pins.spi_hz = 4000000u;
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK_EQ( opened_hz, 4000000u );
 }
 
@@ -61,9 +61,9 @@ static void test_drawing_reaches_the_far_corner( void )
     static const uint16_t px[1];
     size_t bytes = 0u;
 
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     forget_wire();
-    CHECK_EQ( display_blit( 359u, 359u, 1u, 1u, px ), HAL_OK );
+    CHECK_EQ( display_blit( 359u, 359u, 1u, 1u, px ), HAL_STATUS_OK );
     CHECK_EQ( xfers[1].first[0], 0x01u ); /* column 359 = 0x0167 */
     CHECK_EQ( xfers[1].first[1], 0x67u );
     CHECK_EQ( xfers[3].first[0], 0x01u );
@@ -71,7 +71,7 @@ static void test_drawing_reaches_the_far_corner( void )
     CHECK_EQ( display_blit( 360u, 0u, 1u, 1u, px ), HAL_ERR_INVALID );
 
     forget_wire();
-    CHECK_EQ( display_clear( 0u ), HAL_OK );
+    CHECK_EQ( display_clear( 0u ), HAL_STATUS_OK );
     for ( unsigned i = 5u; i < xfer_count; i++ )
     {
         bytes += xfers[i].len;

@@ -48,7 +48,7 @@ hal_status_t hal_gpio_open(
                 mode == HAL_GPIO_INPUT ? GPIO_INPUT : GPIO_OUTPUT_INACTIVE;
 
             status = gpio_pin_configure_dt( &gpios[id], flags ) ? HAL_ERR_IO
-                                                                : HAL_OK;
+                                                                : HAL_STATUS_OK;
         }
     }
     return status;
@@ -112,7 +112,7 @@ hal_status_t hal_gpio_watch( hal_gpio_id_t id )
                             &gpios[id], GPIO_INT_EDGE_BOTH
                         )
                         == 0 ) )
-                     ? HAL_OK
+                     ? HAL_STATUS_OK
                      : HAL_ERR_IO;
     }
     return status;

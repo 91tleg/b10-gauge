@@ -32,7 +32,7 @@ int main( void )
     hal_status_t gauge_status;
 
     /* Arm before any HAL call that could hang. */
-    if ( hal_wdt_start( WDT_TIMEOUT_MS ) != HAL_OK )
+    if ( hal_wdt_start( WDT_TIMEOUT_MS ) != HAL_STATUS_OK )
     {
         hal_log_write( "wdt not armed" );
     }
@@ -50,7 +50,7 @@ int main( void )
     /* Draw the first frame before anything slow, so the gauge is showing
      * something almost as soon as it powers on. It runs without an ECU. */
     gauge_status = gauge_init( &display_pins, BSP_GPIO_NEXT, BSP_GPIO_ACTION );
-    if ( gauge_status != HAL_OK )
+    if ( gauge_status != HAL_STATUS_OK )
     {
         hal_log_write( "display not ready" );
     }
@@ -61,7 +61,7 @@ int main( void )
     {
         uint32_t now = hal_millis();
 
-        if ( ecu_status == HAL_OK )
+        if ( ecu_status == HAL_STATUS_OK )
         {
             ecu_io_poll( now );
         }

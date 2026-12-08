@@ -177,13 +177,13 @@ static hal_status_t start_uart(
 
         /* -ENOSYS/-ENOTSUP here means this driver instance never calls
          * uart_isr, so RX and error detection would silently do nothing;
-         * that must not come back as HAL_OK. */
+         * that must not come back as HAL_STATUS_OK. */
         if ( uart_irq_callback_user_data_set( u->dev, uart_isr, u ) == 0 )
         {
             ( void )atomic_set( &u->lost, 0 );
             uart_irq_err_enable( u->dev );
             uart_irq_rx_enable( u->dev );
-            status = HAL_OK;
+            status = HAL_STATUS_OK;
         }
         else
         {

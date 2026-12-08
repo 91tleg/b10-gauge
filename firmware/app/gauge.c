@@ -719,7 +719,7 @@ hal_status_t gauge_init(
     ( void )gauge_settings_load_theme( THEME_COUNT, &theme_idx );
     apply_theme();
     assume_remembered_profile();
-    if ( status == HAL_OK )
+    if ( status == HAL_STATUS_OK )
     {
         /* Draw the saved page itself, not a stand-in for it. The panel was
          * left off by display_init, so it lights up already showing it. */

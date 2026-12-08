@@ -115,7 +115,7 @@ hal_status_t hal_nvm_save(
     ( void )key;
     ( void )data;
     ( void )len;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_nvm_load(
@@ -139,13 +139,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* NEXT's interrupt line is unavailable; ACTION's is fine. */
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
-    return ( id == NEXT_ID ) ? HAL_ERR_IO : HAL_OK;
+    return ( id == NEXT_ID ) ? HAL_ERR_IO : HAL_STATUS_OK;
 }
 
 bool hal_gpio_take_edge(
@@ -163,12 +163,12 @@ bool hal_gpio_take_edge(
 hal_status_t display_init( const display_pins_t * pins )
 {
     ( void )pins;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t display_on( void )
 {
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* A full draw clears the panel to a color first. */
