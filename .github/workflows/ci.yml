@@ -53,12 +53,28 @@ jobs:
     # workspace is initialized from the sdk-nrf manifest at that tag; the
     # resulting ncs/ checkout (zephyr, nrf, and all west modules) is
     # cached since it does not change unless NCS_VERSION below does.
-    name: Firmware build (nrf52840dk)
+    # One build per board. The STM32 one also fetches ST's drivers, which
+    # the sdk-nrf manifest leaves out; the same toolchain compiles both.
+    name: Firmware build (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      # One board failing still shows whether the other builds.
+      fail-fast: false
+      matrix:
+        include:
+          - name: nrf52840dk
+            board: nrf52840dk/nrf52840
+            cmake_args: ''
+          - name: nucleo_f411re
+            board: nucleo_f411re
+            cmake_args: '-- -DEXTRA_ZEPHYR_MODULES="$GITHUB_WORKSPACE/hal_stm32"'
     container:
       image: ghcr.io/nrfconnect/sdk-nrf-toolchain:v3.2.4
     env:
       NCS_VERSION: v3.2.4
+      # The hal_stm32 revision that NCS_VERSION's Zephyr pins (see
+      # zephyr/west.yml in the workspace). Change the two together.
+      HAL_STM32_REV: 3a4b521441607646ec43bece2c53f333ce7f9b69
     defaults:
       run:
         # Container jobs default to `sh`, which never sees west or the
@@ -81,12 +97,20 @@ jobs:
             west init -m https://github.com/nrfconnect/sdk-nrf --mr "$NCS_VERSION" ncs
           fi
           cd ncs && west update --narrow -o=--depth=1
+      - name: Fetch ST drivers
+        if: matrix.name == 'nucleo_f411re'
+        run: |
+          git init -q hal_stm32
+          git -C hal_stm32 fetch -q --depth 1 \
+            https://github.com/zephyrproject-rtos/hal_stm32 "$HAL_STM32_REV"
+          git -C hal_stm32 checkout -q FETCH_HEAD
       - name: Build firmware
         working-directory: ncs
         run: |
-          west build -b nrf52840dk/nrf52840 \
+          west build -b ${{ matrix.board }} \
             "$GITHUB_WORKSPACE/app-repo/firmware/app" \
-            -d "$GITHUB_WORKSPACE/app-repo/firmware/build" --pristine
+            -d "$GITHUB_WORKSPACE/app-repo/firmware/build" --pristine \
+            ${{ matrix.cmake_args }}
 
   misra:
     # Direct source scan, no build required: every file here is plain
