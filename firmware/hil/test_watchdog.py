@@ -7,8 +7,8 @@ byte, since hil_test_poll() is a no-op without CONFIG_APP_HIL_TEST.
 """
 
 # Must exceed WDT_TIMEOUT_MS in firmware/app/main.c (currently 4000 ms)
-# by enough margin to also cover the reboot itself (bootloader hop, BLE
-# stack bring-up) before anything can print again.
+# by enough margin to also cover the reboot itself before anything can
+# print again.
 RECOVERY_TIMEOUT_S = 10.0
 
 

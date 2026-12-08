@@ -88,35 +88,21 @@ static void test_values( void )
     CHECK( is( &flags, 0x00, "0x00" ) );
 }
 
-static void test_log_line( void )
-{
-    char b[64];
-
-    CHECK_EQ( fmt_log_line( b, sizeof( b ), 12345, &rpm, 1000 ), 28 );
-    CHECK( strcmp( b, "12345,Engine Speed,1000,rpm\n" ) == 0 );
-    fmt_log_line( b, sizeof( b ), 0, &volt, 1400 );
-    CHECK( strcmp( b, "0,System Voltage,14.00,V\n" ) == 0 );
-    /* the unit follows the sign of the value */
-    fmt_log_line( b, sizeof( b ), 1, &boost, -1500 );
-    CHECK( strcmp( b, "1,Boost/Vacuum,-1.500,inHg\n" ) == 0 );
-    fmt_log_line( b, sizeof( b ), 1, &boost, 1500 );
-    CHECK( strcmp( b, "1,Boost/Vacuum,1.500,psi\n" ) == 0 );
-    fmt_log_line( b, sizeof( b ), 4294967295u, &flags, 0x81 );
-    CHECK( strcmp( b, "4294967295,Input Switches,0x81,\n" ) == 0 );
-}
-
 /* Every size from 0 up: never overruns, and it is all or nothing. */
-static void test_never_overruns( void )
+static void check_every_size(
+    const ecu_param_info_t * info,
+    int32_t value,
+    const char * want
+)
 {
-    const char * want = "12345,Engine Speed,1000,rpm\n";
-    char guard[80];
+    char guard[40];
 
-    for ( size_t max = 0; max < 40; max++ )
+    for ( size_t max = 0; max < 20; max++ )
     {
         size_t n;
 
         memset( guard, 0x5A, sizeof( guard ) );
-        n = fmt_log_line( guard, max, 12345, &rpm, 1000 );
+        n = fmt_value( guard, max, info, value );
         if ( max > strlen( want ) )
         {
             CHECK_EQ( n, strlen( want ) );
@@ -137,23 +123,16 @@ static void test_never_overruns( void )
     }
 }
 
-static void test_odd_inputs( void )
+static void test_never_overruns( void )
 {
-    char b[16];
-    ecu_param_info_t noname = rpm;
-
-    noname.name = NULL;
-    noname.unit = NULL;
-    CHECK( fmt_log_line( b, sizeof( b ), 1, &noname, 5 ) > 0 );
-    CHECK( strcmp( b, "1,,5,\n" ) == 0 );
-    CHECK_EQ( fmt_value( b, 0, &rpm, 1 ), 0 ); /* no room, not even a NUL */
+    check_every_size( &rpm, ( int32_t )0x80000000, "-2147483648" );
+    check_every_size( &volt, -1234, "-12.34" );
+    check_every_size( &flags, 0xA5, "0xA5" );
 }
 
 int main( void )
 {
     test_values();
-    test_log_line();
     test_never_overruns();
-    test_odd_inputs();
     return MT_RESULT();
 }

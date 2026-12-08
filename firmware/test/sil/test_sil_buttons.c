@@ -183,7 +183,7 @@ static void test_action_taps_switch_the_theme_in_ram_only( void )
 }
 
 /* Holding ACTION where there is nothing to clear or start does nothing: no
- * clear, no update mode, nothing sent, and the release is not a tap. */
+ * clear, nothing sent, and the release is not a tap. */
 static void test_an_action_hold_on_a_plain_page_does_nothing( void )
 {
     uint16_t before = page_bg();
@@ -194,7 +194,6 @@ static void test_an_action_hold_on_a_plain_page_does_nothing( void )
     button( &action_edges, false );
     run( 300u );
     CHECK_EQ( ecu_clear_state(), ECU_CLEAR_IDLE );
-    CHECK_EQ( ble_opens, 0u );
     CHECK_EQ( tx_count, sent );
     CHECK_EQ( page_bg(), before );
 }

@@ -131,6 +131,54 @@ static void scenario_unknown_first_run( void )
     CHECK_EQ( stored( "param_idx" ), NOT_STORED );
 }
 
+/* The first trouble-code page of a profile. */
+static uint32_t codes_page( uint16_t key )
+{
+    const ssm1_profile_t * p = ssm1_profile_find( key );
+    uint32_t idx             = 0u;
+
+    while ( !p->params[idx].info->trouble_codes )
+    {
+        idx++;
+    }
+    return idx;
+}
+
+/* ACTION is held on a remembered trouble-code page, and the ECU answers while
+ * it is down, so the page is gone before the two seconds are up. Nothing may
+ * be cleared, or be reported as refused, from the page that replaced it. */
+static void hold_while_the_ecu_answers( uint16_t ecu_key )
+{
+    boot_remembered( OTHER_KEY, codes_page( OTHER_KEY ), ecu_key );
+    sim.alive = false; /* not answering yet */
+    run( 100u );
+    button( &action_edges, true );
+    run( 700u ); /* past the tap window: the hold has begun */
+    CHECK_EQ( ecu_id(), 0u );
+    sim.alive = true;
+    run( 1000u ); /* it identifies before the 2 s are up */
+    CHECK( ecu_id() != 0u );
+    run( 1500u );
+    CHECK_EQ( ecu_clear_state(), ECU_CLEAR_IDLE );
+    CHECK_EQ( sim.writes, 0u );
+    CHECK( !logged( "ecu clear: started" ) );
+    CHECK( !logged( "ecu clear: refused" ) );
+    button( &action_edges, false );
+    run( 200u );
+}
+
+static void scenario_hold_to_info( void )
+{
+    hold_while_the_ecu_answers( UNKNOWN_KEY );
+    CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
+}
+
+static void scenario_hold_to_dial( void )
+{
+    hold_while_the_ecu_answers( ROM_KEY );
+    CHECK( voltage_dial_shown() );
+}
+
 /* The remembered ECU answers: nothing is rewritten. */
 static void scenario_same( void )
 {
@@ -171,11 +219,20 @@ int main(
     {
         scenario_same();
     }
+    else if ( strcmp( which, "holdinfo" ) == 0 )
+    {
+        scenario_hold_to_info();
+    }
+    else if ( strcmp( which, "holddial" ) == 0 )
+    {
+        scenario_hold_to_dial();
+    }
     else
     {
         ( void )fputs(
             "usage: test_sil_firstrun "
-            "fresh|different|profileonly|unknown|unknownfirst|same\n",
+            "fresh|different|profileonly|unknown|unknownfirst|same|"
+            "holdinfo|holddial\n",
             stderr
         );
         mt_failures++;

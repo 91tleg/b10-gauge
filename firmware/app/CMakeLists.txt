@@ -1,5 +1,4 @@
 # west build -b nrf52840dk/nrf52840 firmware/app -d firmware/build
-# (sysbuild: builds MCUboot too, see sysbuild.conf)
 cmake_minimum_required(VERSION 3.20.0)
 
 if(NOT HAL_CHIP)
@@ -46,7 +45,7 @@ add_subdirectory(../lib/display display)
 add_subdirectory(../lib/display/${DISPLAY_DRIVER} ${DISPLAY_DRIVER})
 add_subdirectory(../lib/ui ui)
 
-target_sources(app PRIVATE main.c ecu_io.c ble_log.c fw_info.c gauge.c gauge_flags.c gauge_info.c gauge_input.c gauge_number.c gauge_settings.c gauge_sweep.c gauge_update.c)
+target_sources(app PRIVATE main.c ecu_io.c fw_info.c gauge.c gauge_flags.c gauge_info.c gauge_input.c gauge_number.c gauge_settings.c gauge_sweep.c)
 target_link_libraries(app PRIVATE bsp fmt ${DISPLAY_DRIVER} hal ssm1 textfit ui)
 
 # See firmware/hil/: this file is absent from every normal build, not just

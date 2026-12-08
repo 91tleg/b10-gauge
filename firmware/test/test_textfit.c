@@ -118,8 +118,8 @@ static void test_row( void )
 
     /* A long label is cut to the label columns. */
     buf = fresh();
-    CHECK_EQ( textfit_row( buf, 21u, 4u, 20u, "PASSKEY", "12" ), 6u );
-    CHECK( strcmp( buf, "PASS12" ) == 0 );
+    CHECK_EQ( textfit_row( buf, 21u, 4u, 20u, "BATTERY", "12" ), 6u );
+    CHECK( strcmp( buf, "BATT12" ) == 0 );
 
     /* A long value is cut so the row is row_w columns at most. */
     buf = fresh();

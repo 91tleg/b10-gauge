@@ -1,7 +1,7 @@
 # Bench HIL rig setup
 
-Covers the four hardware-in-the-loop areas host tests can't reach:
-watchdog recovery, BLE DFU end-to-end, ACTION-button hold-to-clear, and
+Covers the three hardware-in-the-loop areas host tests can't reach:
+watchdog recovery, ACTION-button hold-to-clear, and
 exercising `lib/ssm1`/`ecu_io.c` against a real UART peer at real SSM1
 baud — all without a car. You already have the Raspberry Pi (test host)
 and the Arduino Mega 2560 (fixture controller); this covers everything else and how
@@ -28,7 +28,6 @@ Optional / contingency:
 
 | Part | Spec | Qty | Why |
 | --- | --- | --- | --- |
-| USB Bluetooth LE dongle | BLE 4.0+ | 1 | Fallback if the Pi's onboard Bluetooth proves unreliable for the DFU test |
 | Basic multimeter | Any | 1 | Verify wiring (pull-up levels, continuity) before connecting boards |
 
 ## Wiring
@@ -65,10 +64,6 @@ signal wires.
 2. **Mega**: flash (board: Arduino Mega or Mega 2560) `firmware/hil/fixture/fixture.ino` (Arduino IDE or
    `arduino-cli`) once. Both the button actuator and the fake ECU run
    concurrently in its `loop()` — no per-suite reflashing.
-3. Bond the Pi to the DK over BLE once (interactive passkey pairing;
-   `mcumgr`'s authenticated pairing needs this the first time). This is
-   outside any script — pair normally via `bluetoothctl` or your BLE
-   stack of choice.
 
 ## Running the suites
 
@@ -77,8 +72,6 @@ pip install pytest pyserial
 
 export HIL_DUT_PORT=/dev/ttyACM0          # DK's console UART
 export HIL_ACTUATOR_PORT=/dev/ttyUSB0     # Mega
-export HIL_BLE_CONNSTRING="peer_name=Maxtek Datum"   # default if unset
-export HIL_DFU_IMAGE=/path/to/app.signed.bin       # for test_dfu.py only
 
 pytest firmware/hil
 ```
@@ -86,10 +79,8 @@ pytest firmware/hil
 Tests skip (not fail) when their required env var is unset, so this is
 safe to run on a machine with no rig attached.
 
-Each of the three env vars maps to one thing already flashed above:
-`HIL_DUT_PORT` and `HIL_ACTUATOR_PORT` never change between runs once
-wired up; only `HIL_DFU_IMAGE` changes, per firmware build you want to
-test.
+Each of the two env vars maps to one thing already flashed above, so
+neither changes between runs once the rig is wired up.
 
 ## What's simulated vs. real
 

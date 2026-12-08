@@ -1,20 +1,12 @@
-#include "app/ble_log.h"
 #include "app/ecu_io.h"
 #include "app/fw_info.h"
 #include "app/gauge.h"
-#include "app/gauge_update.h"
 #include "app/hil_test.h"
 #include "bsp.h"
-#include "hal/hal_dfu.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
 #include "hal/hal_time.h"
 #include "hal/hal_wdt.h"
-
-/* A new firmware image is confirmed once it has run this long with a working
- * display; if it crashes sooner, or cannot bring the display up, the
- * bootloader goes back to the old one. */
-#define CONFIRM_AFTER_MS ( 10000u )
 
 /* Allow for ECU and display startup before the first feed. */
 #define WDT_TIMEOUT_MS ( 4000u )
@@ -38,7 +30,6 @@ int main( void )
 
     hal_status_t ecu_status;
     hal_status_t gauge_status;
-    bool confirmed = false;
 
     /* Arm before any HAL call that could hang. */
     if ( hal_wdt_start( WDT_TIMEOUT_MS ) != HAL_OK )
@@ -53,7 +44,7 @@ int main( void )
     ( void )hal_nvm_init();
 
     /* Open the ECU link first: it is quick. An ECU failure must not block
-     * the display or firmware updates. */
+     * the display. */
     ecu_status = ecu_io_init( BSP_UART_ECU );
 
     /* Draw the first frame before anything slow, so the gauge is showing
@@ -63,18 +54,6 @@ int main( void )
     {
         hal_log_write( "display not ready" );
     }
-
-    /* Bluetooth stays off until the user starts update mode from the info
-     * page (see gauge_update.c), so it does not slow the start or sit open
-     * while driving. The bench log flag is the exception: it opens
-     * Bluetooth now, with the passkey update mode will reuse, to stream the
-     * ECU values. */
-#if defined( CONFIG_APP_BLE_LOG )
-    if ( !gauge_update_ble_open() )
-    {
-        hal_log_write( "ble log not started" );
-    }
-#endif
 
     hal_wdt_feed();
 
@@ -87,26 +66,8 @@ int main( void )
             ecu_io_poll( now );
         }
 
-#if defined( CONFIG_APP_BLE_LOG )
-        gauge_update_link_poll( now );
-        ble_log_poll( now );
-#endif
         gauge_poll( now );
         hil_test_poll();
-
-        /* A unit that cannot show anything is not a good image: leaving it
-         * unconfirmed lets the bootloader revert at the next reset. The ECU
-         * is not part of the check, since a car that is off is normal. */
-        if ( !confirmed && ( gauge_status == HAL_OK )
-             && ( now >= CONFIRM_AFTER_MS ) )
-        {
-            hal_status_t status = hal_dfu_confirm();
-
-            /* Retry failures; builds without a bootloader need no confirmation.
-             */
-            confirmed =
-                ( status == HAL_OK ) || ( status == HAL_ERR_UNSUPPORTED );
-        }
 
         hal_wdt_feed();
         hal_delay_ms( LOOP_DELAY_MS );

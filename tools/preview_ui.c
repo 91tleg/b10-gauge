@@ -6,8 +6,6 @@
 #include "app/fw_info.h"
 #include "app/gauge.h"
 #include "app/gauge_sweep.h"
-#include "hal/hal_ble.h"
-#include "hal/hal_dfu.h"
 #include "hal/hal_gpio.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
@@ -50,8 +48,6 @@ static bool next_edge_level;
 static bool next_edge_pending;
 static uint32_t next_edge_at;
 static unsigned next_taps;
-/* Hold ACTION after the NEXT taps: on the info page that starts update mode. */
-static bool hold_action_after_taps;
 /* What the ECU reports as its ID: 0 until it has identified itself. */
 static uint32_t rom_id_value;
 
@@ -173,21 +169,6 @@ ecu_link_t ecu_link(void) {
 }
 
 const fw_info_t fw_info = {"0.1.0"};
-
-/* Update mode: Bluetooth and the restart are not part of the picture. */
-hal_status_t hal_ble_open(const hal_ble_cfg_t *cfg) {
-  (void)cfg;
-  return HAL_OK;
-}
-
-hal_ble_evt_t hal_ble_poll_event(void) { return HAL_BLE_EVT_NONE; }
-
-hal_status_t hal_random_u32(uint32_t *out) {
-  *out = 123456u;
-  return HAL_OK;
-}
-
-void hal_dfu_reboot(void) {}
 
 uint16_t ecu_assume_profile(uint16_t profile_key) { return profile_key; }
 
@@ -373,11 +354,6 @@ static bool choose_scene(const char *scene) {
     initial_selection = 6u; /* the last parameter: the info page is next */
     rom_id_value = 0x013672u;
     next_taps = 1u;
-  } else if (strcmp(scene, "update_mode") == 0) {
-    initial_selection = 6u;
-    rom_id_value = 0x013672u;
-    next_taps = 1u;
-    hold_action_after_taps = true;
   } else if (strcmp(scene, "no_ecu") == 0) {
     ecu_available = false;
     value_available = false;
@@ -564,16 +540,6 @@ int main(int argc, char **argv) {
       next_edge_at = now;
       next_edge_pending = true;
       now += 40u;
-      gauge_poll(now);
-      now += 40u;
-      gauge_poll(now);
-    }
-    if (hold_action_after_taps) {
-      action_edge_at = now;
-      action_edge_pending = true;
-      now += 35u;
-      gauge_poll(now);
-      now += 2600u;
       gauge_poll(now);
       now += 40u;
       gauge_poll(now);
