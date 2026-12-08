@@ -149,5 +149,34 @@ jobs:
             -I firmware/app \
             -I firmware/bsp/nrf52840dk \
             -i firmware/app/fw_info.c \
+            -i firmware/lib/display/st77916 \
+            firmware/lib/ssm1 firmware/lib/fmt firmware/lib/textfit firmware/lib/ui \
+            firmware/lib/display firmware/app
+      - name: MISRA check, 360 px panel
+        # One panel driver is linked per build, and each compiles only for its
+        # own panel size, so the same scan runs again with the other one.
+        run: |
+          root="$HOME/cppcheck-${CPPCHECK_VERSION}"
+          "$root/bin/cppcheck" \
+            --enable=all \
+            --addon="$root/share/Cppcheck/addons/misra.py" \
+            --error-exitcode=1 \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            --inline-suppr \
+            --check-level=exhaustive \
+            -DDISPLAY_WIDTH=360u \
+            -DDISPLAY_HEIGHT=360u \
+            -I firmware \
+            -I firmware/hal \
+            -I firmware/lib/ecu \
+            -I firmware/lib/ssm1 \
+            -I firmware/lib/fmt \
+            -I firmware/lib/ui \
+            -I firmware/lib/display \
+            -I firmware/app \
+            -I firmware/bsp/nrf52840dk \
+            -i firmware/app/fw_info.c \
+            -i firmware/lib/display/gc9a01 \
             firmware/lib/ssm1 firmware/lib/fmt firmware/lib/textfit firmware/lib/ui \
             firmware/lib/display firmware/app

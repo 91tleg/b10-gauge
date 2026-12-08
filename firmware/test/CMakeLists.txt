@@ -201,10 +201,18 @@ endforeach()
 add_executable(test_dial_motion test_dial_motion.c ../lib/ui/dial_motion.c)
 add_test(NAME dial_motion COMMAND test_dial_motion)
 
-# The display driver against fake HAL calls. Its panel size comes from
+# The display drivers against fake HAL calls. Their panel size comes from
 # lib/display/display.h.
-add_executable(test_gc9a01 test_gc9a01.c ../lib/display/gc9a01/gc9a01.c)
+add_executable(test_gc9a01 test_gc9a01.c ../lib/display/gc9a01/gc9a01.c
+               ../lib/display/panel_spi.c)
 target_include_directories(test_gc9a01 PRIVATE ../lib/display ../hal)
 add_test(NAME gc9a01 COMMAND test_gc9a01)
+
+add_executable(test_st77916 test_st77916.c ../lib/display/st77916/st77916.c
+               ../lib/display/panel_spi.c)
+target_include_directories(test_st77916 PRIVATE ../lib/display ../hal)
+target_compile_definitions(test_st77916 PRIVATE DISPLAY_WIDTH=360u
+                                                DISPLAY_HEIGHT=360u)
+add_test(NAME st77916 COMMAND test_st77916)
 
 add_subdirectory(sil)

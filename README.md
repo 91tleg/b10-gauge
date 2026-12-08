@@ -57,7 +57,9 @@ firmware/
     textfit/textfit.c           cuts, pads and centers text to a width, and prints numbers the way a gauge face does (".2")
     display/
       display.h                 the panel interface
-      gc9a01/gc9a01.c           the GC9A01 round display driver
+      panel_spi.c               the drawing code the panel drivers share
+      gc9a01/gc9a01.c           the GC9A01 round display driver (the default)
+      st77916/st77916.c         the 360x360 round panel driver (1.5 inch), built with -DDISPLAY_DRIVER=st77916
     ui/                         what gets drawn
       ui_geom.h                 where things sit on a panel of any size, as parts of its radius
       font.c, font_b612.c       the font: B612 Mono bitmaps made by tools/gen_font.py
