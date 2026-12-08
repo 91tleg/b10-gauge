@@ -4,3 +4,16 @@ build-*
 __pycache__
 .venv
 .vscode/compile_commands.json
+
+# macOS
+.DS_Store
+
+# Local secrets and environment files. Never commit real credentials.
+.env
+.env.*
+!.env.example
+
+# Kept locally, not committed
+contracts/
+docs/PARTS.md
+docs/SSM1_VERIFICATION.md

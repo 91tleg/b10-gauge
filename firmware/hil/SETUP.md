@@ -95,7 +95,7 @@ neither changes between runs once the rig is wired up.
   succeeds — the simulator doesn't need to specially acknowledge a
   clear for it to reach `ECU_CLEAR_DONE`.
 - **Matches the real interface**: SSM1 is a plain 5V TTL 2-wire
-  full-duplex connection (separate TX/RX; see `docs/PARTS.md`) — the
+  full-duplex connection (separate TX/RX), the
   same topology as this rig's Mega↔DK cross-connect, including the
   3.3V↔5V level shift. `ssm1.c`
   keeps defensive echo-handling (`skip_first`, "if the line echoes our
