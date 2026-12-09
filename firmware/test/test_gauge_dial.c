@@ -8,6 +8,7 @@
 #include "hal/hal_gpio.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
+#include "test/fake_popup.h"
 #include "test/fake_qdec.h"
 #include "test/minitest.h"
 #include "lib/ui/text.h"

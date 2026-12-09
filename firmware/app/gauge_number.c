@@ -15,21 +15,13 @@
 static const ecu_param_info_t * number_info;
 static bool number_has_value;
 static int32_t number_value;
-static const char * number_notice = "";
 
 static void name_text( char * buf )
 {
-    if ( number_notice[0] != '\0' )
-    {
-        ( void )textfit_copy( buf, TEXT_BUF, number_notice );
-    }
-    else
-    {
-        /* The page is named even before the ECU has sent a value. */
-        ( void )textfit_copy(
-            buf, TEXT_BUF, ( number_info != NULL ) ? number_info->name : ""
-        );
-    }
+    /* The page is named even before the ECU has sent a value. */
+    ( void )textfit_copy(
+        buf, TEXT_BUF, ( number_info != NULL ) ? number_info->name : ""
+    );
 }
 
 /* Dashes stand in for a value the ECU has not sent, as a dial rests. */
@@ -90,35 +82,31 @@ void gauge_number_set_colors(
 static void number_show(
     const ecu_param_info_t * info,
     bool has_value,
-    int32_t value,
-    const char * notice
+    int32_t value
 )
 {
     number_info      = info;
     number_has_value = has_value;
     number_value     = value;
-    number_notice    = ( notice != NULL ) ? notice : "";
 }
 
 void gauge_number_open(
     uint16_t face,
     const ecu_param_info_t * info,
     bool has_value,
-    int32_t value,
-    const char * notice
+    int32_t value
 )
 {
-    number_show( info, has_value, value, notice );
+    number_show( info, has_value, value );
     text_init( number_page, NUMBER_PAGE_COUNT, face );
 }
 
 void gauge_number_poll(
     const ecu_param_info_t * info,
     bool has_value,
-    int32_t value,
-    const char * notice
+    int32_t value
 )
 {
-    number_show( info, has_value, value, notice );
+    number_show( info, has_value, value );
     text_poll( number_page, NUMBER_PAGE_COUNT );
 }

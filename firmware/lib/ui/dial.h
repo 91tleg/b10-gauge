@@ -119,6 +119,16 @@ void dial_init(
     uint32_t now_ms
 );
 
+/* Draws the face and needle again inside x0 <= x < x1, y0 <= y < y1, where
+ * something was drawn over them. The needle does not move. */
+void dial_repaint(
+    const dial_widget_t * d,
+    int16_t x0,
+    int16_t y0,
+    int16_t x1,
+    int16_t y1
+);
+
 /* Move toward value (in the units of the cfg's scale) like a damped needle: it
  * closes on the value smoothly and is never faster than max_deg_per_s. Motion
  * follows the time that has passed, so a late frame moves it further instead of

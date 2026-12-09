@@ -101,7 +101,7 @@ set(DIAL_PARTS ../lib/ui/dial_angle.c ../lib/ui/dial_shape.c
     ../lib/ui/dial_cover.c ../lib/ui/dial_face.c ../lib/ui/dial_motion.c)
 
 # Includes dial.c itself, to reach its static full-frame draw.
-add_executable(test_dial_region test_dial_region.c ../lib/ui/font.c ../lib/ui/font_b612.c
+add_executable(test_dial_region test_dial_region.c ../lib/ui/popup.c ../lib/ui/font.c ../lib/ui/font_b612.c
                ${DIAL_PARTS})
 target_include_directories(test_dial_region PRIVATE ../lib/ui ../lib/display
                                                      ../hal)
@@ -110,7 +110,7 @@ add_test(NAME dial_region COMMAND test_dial_region)
 
 # The same code compiled for a 360 x 360 panel, to keep it free of hard-coded
 # 240 px assumptions. This checks correctness only, not how it looks.
-add_executable(test_dial_region_360 test_dial_region.c ../lib/ui/font.c ../lib/ui/font_b612.c
+add_executable(test_dial_region_360 test_dial_region.c ../lib/ui/popup.c ../lib/ui/font.c ../lib/ui/font_b612.c
                ${DIAL_PARTS})
 target_include_directories(test_dial_region_360 PRIVATE ../lib/ui
                            ../lib/display ../hal)
@@ -161,15 +161,25 @@ foreach(w 240 360)
   add_test(NAME font_${w} COMMAND test_font_${w})
 endforeach()
 
-add_executable(test_text test_text.c ../lib/ui/text.c ../lib/ui/font.c ../lib/ui/font_b612.c)
+add_executable(test_text test_text.c ../lib/ui/text.c ../lib/ui/popup.c ../lib/ui/font.c ../lib/ui/font_b612.c)
 target_include_directories(test_text PRIVATE ../lib/ui ../lib/display ../hal)
 add_test(NAME text COMMAND test_text)
 
-add_executable(test_dial test_dial.c ../lib/ui/dial.c ../lib/ui/font.c ../lib/ui/font_b612.c
+add_executable(test_dial test_dial.c ../lib/ui/dial.c ../lib/ui/popup.c ../lib/ui/font.c ../lib/ui/font_b612.c
                ${DIAL_PARTS})
 target_include_directories(test_dial PRIVATE ../lib/ui ../lib/display ../hal)
 target_link_libraries(test_dial PRIVATE textfit)
 add_test(NAME dial COMMAND test_dial)
+
+# The popup and the text drawn under it, on each supported panel.
+foreach(w 240 360)
+  add_executable(test_popup_${w} test_popup.c ../lib/ui/popup.c ../lib/ui/text.c
+                 ../lib/ui/font.c ../lib/ui/font_b612.c)
+  target_include_directories(test_popup_${w} PRIVATE ../lib/ui ../lib/display ../hal)
+  target_compile_definitions(test_popup_${w} PRIVATE DISPLAY_WIDTH=${w}u
+                                                     DISPLAY_HEIGHT=${w}u)
+  add_test(NAME popup_${w} COMMAND test_popup_${w})
+endforeach()
 
 add_executable(test_dial_cover_math test_dial_cover_math.c ../lib/ui/font.c ../lib/ui/font_b612.c)
 target_include_directories(test_dial_cover_math PRIVATE ../lib/ui ../lib/display ../hal)

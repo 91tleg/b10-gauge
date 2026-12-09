@@ -13,6 +13,7 @@
 #include "lib/ecu/ecu.h"
 #include "lib/ui/dial.h"
 #include "lib/ui/text.h"
+#include "test/fake_popup.h"
 #include "test/fake_qdec.h"
 #include "test/minitest.h"
 
@@ -170,6 +171,9 @@ void hal_log_write( const char * text )
 static unsigned theme_saves;
 static uint32_t saved_theme_value;
 
+/* What the flash answers a write with. */
+static hal_status_t nvm_save_result = HAL_STATUS_OK;
+
 hal_status_t hal_nvm_save(
     const char * key,
     const void * data,
@@ -181,7 +185,7 @@ hal_status_t hal_nvm_save(
         theme_saves++;
         ( void )memcpy( &saved_theme_value, data, len );
     }
-    return HAL_STATUS_OK;
+    return nvm_save_result;
 }
 
 /* A gauge that has run before: every stored value reads as 0, so the first
@@ -559,13 +563,15 @@ static void test_a_long_push_on_a_switch_page_saves( void )
     tick( 2500 ); /* well past the 2 s hold */
     tick( 1 );
     CHECK_EQ( clear_starts, starts_before );
-    CHECK( strstr( row( 9 ), "SAVED" ) != NULL );
+    CHECK( ( popup_text != NULL ) && ( strcmp( popup_text, "SAVED" ) == 0 ) );
+    CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) ); /* popup only */
 
     push( false );
     tick( 1 );
     tick( 35 );
     CHECK_EQ( page[1].bg, face_before ); /* no theme change either */
-    tick( 2000 );                        /* the notice ends */
+    tick( 3000 );                        /* the popup ends */
+    CHECK( popup_text == NULL );
 
     /* A plain value page is a number screen: the page is named even before
      * the ECU has sent a value, and dashes stand in for the value. */
@@ -586,7 +592,7 @@ static void test_a_long_push_on_a_switch_page_saves( void )
     /* The info page follows the last parameter. It shows the firmware
      * version, the ECU ID as dashes and no link. */
     turn( 1 );
-    CHECK_EQ( page_count, 5u );
+    CHECK_EQ( page_count, 4u );
     CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
     CHECK( strcmp( row( 1 ), "FW      9.9.9-test" ) == 0 );
     CHECK( strcmp( row( 2 ), "ECU ID  --.--.--" ) == 0 );
@@ -597,19 +603,21 @@ static void test_a_long_push_on_a_switch_page_saves( void )
     push( true );
     tick( 1 );
     tick( 35 );
-    tick( 500 ); /* past the tap window */
-    CHECK( strcmp( row( 4 ), "" ) == 0 );
-    tick( 2000 ); /* past where a clear would start */
+    tick( 500 );                 /* past the tap window */
+    CHECK( popup_text == NULL ); /* nothing until the hold is complete */
+    tick( 2000 );                /* past where a clear would start */
+    tick( 1 );
     CHECK_EQ( clear_starts, starts_before );
     CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
+    CHECK( ( popup_text != NULL ) && ( strcmp( popup_text, "SAVED" ) == 0 ) );
     push( false );
     tick( 1 );
     tick( 35 );
     CHECK_EQ( page[1].bg, face_before );
 
-    /* Round to the first page, with the SAVED notice over, for the tests
-     * after this one. */
-    tick( 1000 );
+    /* Round to the first page, with the popup gone, for the tests after this
+     * one. */
+    tick( 3000 );
     turn( 1 );
     CHECK( strcmp( row( 0 ), "  Stored Codes 2/3" ) == 0 );
 }
@@ -707,13 +715,34 @@ static void test_theme_is_saved_only_by_a_long_push( void )
     tick( 1 );
     CHECK_EQ( theme_saves, saves_before + 1u );
     CHECK_EQ( saved_theme_value, 1u );
-    CHECK( strspn( row( 9 ), " " ) != strlen( row( 9 ) ) ); /* SAVED */
+    CHECK( ( popup_text != NULL ) && ( strcmp( popup_text, "SAVED" ) == 0 ) );
 
     push( false );
     tick( 1 );
     tick( 35 );
     tap(); /* back to light so nothing after is affected */
     turn( -1 );
+}
+
+/* A write the flash refuses pops up as a failure. Runs last: the test before
+ * leaves a theme on screen that is not the stored one, so this save writes. */
+static void test_a_refused_save_pops_up_as_failed( void )
+{
+    tick( 3000 ); /* any earlier popup is gone */
+    turn( 1 );    /* off the code page */
+    nvm_save_result = HAL_ERR_IO;
+    push( true );
+    tick( 1 );
+    tick( 35 );
+    tick( 2000 );
+    tick( 1 );
+    CHECK(
+        ( popup_text != NULL ) && ( strcmp( popup_text, "SAVE FAILED" ) == 0 )
+    );
+    push( false );
+    tick( 1 );
+    tick( 35 );
+    nvm_save_result = HAL_STATUS_OK;
 }
 
 int main( void )
@@ -740,6 +769,7 @@ int main( void )
     test_a_long_push_on_a_switch_page_saves();
     test_a_tap_switches_to_dark_and_back();
     test_theme_is_saved_only_by_a_long_push();
+    test_a_refused_save_pops_up_as_failed();
 
     return MT_RESULT();
 }

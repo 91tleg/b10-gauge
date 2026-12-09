@@ -1,6 +1,5 @@
 /* Number page: the name, value and unit of one ECU parameter as big text. It
- * shows the parameters that have no dial, and a dial's parameter while a
- * notice such as SAVED replaces the dial.
+ * shows the parameters that have no dial.
  * gauge.c decides when it is shown; this file owns what it looks like. */
 #ifndef GAUGE_NUMBER_H
 #define GAUGE_NUMBER_H
@@ -23,20 +22,17 @@ void gauge_number_open(
     uint16_t face,
     const ecu_param_info_t * info,
     bool has_value,
-    int32_t value,
-    const char * notice
+    int32_t value
 );
 
 /* Redraws only what changed. info is the shown parameter, or NULL before the
  * ECU has any; it names the page even while there is no value. has_value says
- * whether value is fresh: without one the page shows dashes. notice replaces
- * the name when it is not empty, such as "SAVED". info and notice must stay
+ * whether value is fresh: without one the page shows dashes. info must stay
  * valid until the next call. */
 void gauge_number_poll(
     const ecu_param_info_t * info,
     bool has_value,
-    int32_t value,
-    const char * notice
+    int32_t value
 );
 
 #endif /* GAUGE_NUMBER_H */

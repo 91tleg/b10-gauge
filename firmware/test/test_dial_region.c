@@ -594,8 +594,56 @@ static void test_round_hub_stays_fixed_above_the_moving_needle( void )
     }
 }
 
+/* The needle moves under a popup without breaking the box, and once the popup
+ * is gone a repaint of its box leaves the face as a fresh draw would. */
+static void test_the_needle_moves_under_a_popup( void )
+{
+    static uint16_t boxed[DISPLAY_HEIGHT][DISPLAY_WIDTH];
+    const dial_cfg_t * cfgs[] = { &cfg, &coolant_like };
+
+    for ( size_t c = 0; c < ( sizeof( cfgs ) / sizeof( cfgs[0] ) ); c++ )
+    {
+        dial_widget_t d;
+        unsigned broken = 0u;
+
+        dial_init( &d, cfgs[c], now );
+        popup_set_colors( 0x1111u, 0x2222u );
+        popup_show( "SAVED" );
+        ( void )memcpy( boxed, shadow, sizeof( shadow ) );
+        for ( unsigned i = 0u; i < 40u; i++ )
+        {
+            now += DIAL_MOTION_FRAME_MS;
+            dial_poll( &d, now, true, cfgs[c]->max_value );
+            for ( int32_t row = POPUP_Y; row < ( POPUP_Y + POPUP_H ); row++ )
+            {
+                for ( int32_t col = POPUP_X; col < ( POPUP_X + POPUP_W );
+                      col++ )
+                {
+                    broken += ( shadow[row][col] != boxed[row][col] ) ? 1u : 0u;
+                }
+            }
+        }
+        CHECK_EQ( broken, 0u );
+        draw_frame( &d ); /* a whole redraw keeps the box too */
+        CHECK_EQ( shadow[POPUP_Y][POPUP_X], 0x2222u );
+
+        popup_hide();
+        dial_repaint(
+            &d,
+            ( int16_t )POPUP_X,
+            ( int16_t )POPUP_Y,
+            ( int16_t )( POPUP_X + POPUP_W ),
+            ( int16_t )( POPUP_Y + POPUP_H )
+        );
+        ( void )memcpy( partial, shadow, sizeof( shadow ) );
+        draw_frame( &d );
+        CHECK_EQ( differences(), 0u );
+    }
+}
+
 int main( void )
 {
+    test_the_needle_moves_under_a_popup();
     test_round_hub_stays_fixed_above_the_moving_needle();
     test_partial_redraw_matches_a_fresh_frame();
     test_tick_numbers_use_label_div();

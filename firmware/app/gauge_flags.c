@@ -95,14 +95,6 @@ static void status_text( char * buf )
             text = "CLEAR FAILED";
             break;
 
-        case FLAGS_STATUS_SAVED:
-            text = "SAVED";
-            break;
-
-        case FLAGS_STATUS_SAVE_FAILED:
-            text = "SAVE FAILED";
-            break;
-
         case FLAGS_STATUS_NONE:
         default:
             break;

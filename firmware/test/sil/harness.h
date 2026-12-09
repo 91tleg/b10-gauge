@@ -26,6 +26,7 @@
 #include "lib/ssm1/ssm1_params.h"
 #include "lib/ui/dial.h"
 #include "lib/ui/text.h"
+#include "test/fake_popup.h"
 #include "test/fake_qdec.h"
 #include "test/minitest.h"
 

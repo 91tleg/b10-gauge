@@ -12,6 +12,7 @@
 #include "hal/hal_log.h"
 #include "lib/ecu/ecu.h"
 #include "lib/ui/dial.h"
+#include "lib/ui/popup.h"
 
 /* Two looks. Dark is a black face with the light theme's numbers inverted;
  * the needle stays red in both. The page colors match the dial's face and
@@ -30,8 +31,8 @@ static const theme_t themes[THEME_COUNT] = {
     { 0x0000u, 0x9CD3u }, /* dark: black face, inverted ink */
 };
 
-/* How long the SAVED or SAVE FAILED notice replaces the gauge face. */
-#define SAVE_NOTICE_MS ( 1000u )
+/* How long SAVED or SAVE FAILED pops up over the page. */
+#define SAVE_POPUP_MS ( 3000u )
 
 /* UI state includes HOLDING before any ECU clear request starts. */
 typedef enum
@@ -45,9 +46,8 @@ typedef enum
 
 static clear_ui_t clear_ui = CLEAR_UI_IDLE;
 
-static bool save_notice_active;
-static bool save_notice_ok;
-static uint32_t save_notice_start;
+static bool save_popup_active;
+static uint32_t save_popup_start;
 
 static size_t theme_idx;
 static bool redraw_face; /* the theme changed: draw the current face again */
@@ -271,14 +271,15 @@ static bool still_on_pushed_page( void )
  * profile there is no page worth keeping. */
 static void save_settings( uint32_t now )
 {
-    save_notice_ok = gauge_settings_save_theme( theme_idx );
+    bool ok = gauge_settings_save_theme( theme_idx );
+
     if ( !info_shown && profile_known )
     {
-        save_notice_ok = gauge_settings_save_page( selected_idx, profile_key )
-                         && save_notice_ok;
+        ok = gauge_settings_save_page( selected_idx, profile_key ) && ok;
     }
-    save_notice_active = true;
-    save_notice_start  = now;
+    popup_show( ok ? "SAVED" : "SAVE FAILED" );
+    save_popup_active = true;
+    save_popup_start  = now;
 }
 
 /* After a clear result shows, the switch must be seen released before a new
@@ -428,18 +429,6 @@ static void poll_push( uint32_t now )
     }
 }
 
-/* The save result as a notice line, or nothing while there is none. */
-static const char * save_notice_text( void )
-{
-    const char * text = "";
-
-    if ( save_notice_active )
-    {
-        text = save_notice_ok ? "SAVED" : "SAVE FAILED";
-    }
-    return text;
-}
-
 /* The number page shows the selected parameter. The value is fetched before
  * the call, since an argument list does not say what is evaluated first. */
 static void number_page_open( void )
@@ -448,11 +437,7 @@ static void number_page_open( void )
     bool has_value = selected_value( &value );
 
     gauge_number_open(
-        themes[theme_idx].face,
-        selected_info(),
-        has_value,
-        value,
-        save_notice_text()
+        themes[theme_idx].face, selected_info(), has_value, value
     );
 }
 
@@ -461,7 +446,7 @@ static void number_page_poll( void )
     int32_t value  = 0;
     bool has_value = selected_value( &value );
 
-    gauge_number_poll( selected_info(), has_value, value, save_notice_text() );
+    gauge_number_poll( selected_info(), has_value, value );
 }
 
 /* What the flags page shows under the flags. */
@@ -489,11 +474,6 @@ static flags_status_t flags_status( void )
         case CLEAR_UI_IDLE:
         case CLEAR_UI_PRESSED:
         default:
-            if ( save_notice_active )
-            {
-                status = save_notice_ok ? FLAGS_STATUS_SAVED
-                                        : FLAGS_STATUS_SAVE_FAILED;
-            }
             break;
     }
     return status;
@@ -631,12 +611,17 @@ static void apply_theme( void )
     gauge_info_set_colors( t->face, t->ink );
     gauge_number_set_colors( t->face, t->ink );
     gauge_flags_set_colors( t->face, t->ink );
+    popup_set_colors( t->face, t->ink );
 }
 
 /* Picks the face for the page on show, draws it afresh when it changes, and
- * polls it. gauge_init calls it once before the panel is turned on, so the
- * first frame is already the saved page. */
-static void update_face( uint32_t now_ms )
+ * polls it. popup_ended says the save popup has just gone, so what it covered
+ * must be drawn again. gauge_init calls it once before the panel is turned
+ * on, so the first frame is already the saved page. */
+static void update_face(
+    uint32_t now_ms,
+    bool popup_ended
+)
 {
     static dial_widget_t dial_widgets[DIAL_COUNT];
     static size_t active_dial = NO_DIAL;
@@ -647,6 +632,7 @@ static void update_face( uint32_t now_ms )
     bool face_idle;
     bool want_flags;
     bool want_info;
+    bool changed;
     const ecu_param_info_t * sel_info = NULL;
     size_t next_dial                  = NO_DIAL;
 
@@ -654,9 +640,6 @@ static void update_face( uint32_t now_ms )
     {
         sel_info = ecu_param_info( selected_idx );
     }
-    /* The flags page shows clear and save status itself. A dial shows no
-     * save notice and stays up: swapping it for the number page would reset
-     * its needle. */
     want_info  = info_shown;
     want_flags = !want_info && gauge_flags_handles( sel_info );
     face_idle  = !want_info && ( sel_info != NULL ) && !want_flags;
@@ -679,8 +662,29 @@ static void update_face( uint32_t now_ms )
         gauge_sweep_cancel();
     }
 
-    if ( ( next_dial != active_dial ) || ( want_flags != flags_active )
-         || ( want_info != info_active ) || redraw_face || !face_drawn )
+    changed = ( next_dial != active_dial ) || ( want_flags != flags_active )
+              || ( want_info != info_active ) || redraw_face || !face_drawn;
+    if ( popup_ended && !changed )
+    {
+        /* A dial repaints just the box, since drawing it afresh would drop
+         * its needle to rest. A text page is drawn again. */
+        if ( active_dial != NO_DIAL )
+        {
+            dial_repaint(
+                &dial_widgets[active_dial],
+                ( int16_t )POPUP_X,
+                ( int16_t )POPUP_Y,
+                ( int16_t )( POPUP_X + POPUP_W ),
+                ( int16_t )( POPUP_Y + POPUP_H )
+            );
+        }
+        else
+        {
+            changed = true;
+        }
+    }
+
+    if ( changed )
     {
         if ( next_dial != NO_DIAL )
         {
@@ -698,7 +702,7 @@ static void update_face( uint32_t now_ms )
         }
         else if ( want_info )
         {
-            gauge_info_open( themes[theme_idx].face, save_notice_text() );
+            gauge_info_open( themes[theme_idx].face );
         }
         else if ( want_flags )
         {
@@ -710,6 +714,8 @@ static void update_face( uint32_t now_ms )
         {
             number_page_open();
         }
+        /* Opening a page clears the panel, the popup with it. */
+        popup_draw();
         active_dial  = next_dial;
         flags_active = want_flags;
         info_active  = want_info;
@@ -749,7 +755,7 @@ static void update_face( uint32_t now_ms )
     }
     else if ( info_active )
     {
-        gauge_info_poll( save_notice_text() );
+        gauge_info_poll();
     }
     else if ( flags_active )
     {
@@ -782,7 +788,7 @@ hal_status_t gauge_init(
     {
         /* Draw the saved page itself, not a stand-in for it. The panel was
          * left off by display_init, so it lights up already showing it. */
-        update_face( 0u );
+        update_face( 0u, false );
         ( void )display_on();
     }
     return status;
@@ -790,17 +796,21 @@ hal_status_t gauge_init(
 
 void gauge_poll( uint32_t now_ms )
 {
+    bool popup_ended = false;
+
     restore_selection_once();
     check_identification();
     gauge_input_poll();
     /* The turn first: a push read in this pass already counts as down. */
     poll_turn( now_ms );
     poll_push( now_ms );
-    if ( save_notice_active
-         && ( ( now_ms - save_notice_start ) >= SAVE_NOTICE_MS ) )
+    if ( save_popup_active
+         && ( ( now_ms - save_popup_start ) >= SAVE_POPUP_MS ) )
     {
-        save_notice_active = false;
+        save_popup_active = false;
+        popup_hide();
+        popup_ended = true;
     }
 
-    update_face( now_ms );
+    update_face( now_ms, popup_ended );
 }
