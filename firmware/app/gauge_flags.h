@@ -17,9 +17,7 @@ typedef enum
     FLAGS_STATUS_HOLD_TO_CLEAR,
     FLAGS_STATUS_CLEARING,
     FLAGS_STATUS_CLEARED,
-    FLAGS_STATUS_CLEAR_FAILED,
-    FLAGS_STATUS_SAVED,
-    FLAGS_STATUS_SAVE_FAILED
+    FLAGS_STATUS_CLEAR_FAILED
 } flags_status_t;
 
 /* True if this parameter is drawn as a flags page. */

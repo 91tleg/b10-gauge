@@ -43,6 +43,8 @@ static bool ecu_available = true;
 static ecu_clear_t clear_result = ECU_CLEAR_IDLE;
 static bool push_edge_pending;
 static uint32_t push_edge_at;
+/* Hold the knob for a save, to show the popup. */
+static bool long_push;
 /* Knob clicks after the power-on sweep, to reach a later page. */
 static int32_t turn_clicks;
 static int32_t knob_counts;
@@ -292,7 +294,18 @@ hal_status_t display_blit(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
 }
 
 static bool choose_scene(const char *scene) {
-  if (strcmp(scene, "boost_vacuum") == 0) {
+  if (strcmp(scene, "boost_saved") == 0) {
+    value = 15000;
+    long_push = true;
+  } else if (strcmp(scene, "coolant_saved") == 0) {
+    initial_selection = 5u;
+    value = 1800;
+    long_push = true;
+  } else if (strcmp(scene, "digital_load_saved") == 0) {
+    initial_selection = 2u;
+    value = 42;
+    long_push = true;
+  } else if (strcmp(scene, "boost_vacuum") == 0) {
     value = -18000;
   } else if (strcmp(scene, "boost_zero") == 0) {
     value = 0;
@@ -542,6 +555,16 @@ int main(int argc, char **argv) {
       gauge_poll(now);
       now += 40u;
       gauge_poll(now);
+    }
+    if (long_push) {
+      push_edge_at = now;
+      push_edge_pending = true;
+      now += 35u;
+      gauge_poll(now);
+      now += 2001u;
+      gauge_poll(now); /* the hold */
+      now += 33u;
+      gauge_poll(now); /* the save */
     }
   }
 

@@ -17,10 +17,6 @@
 /* The widest identity text a protocol may give, with its NUL. */
 #define INFO_ID_MAX ( INFO_ROW_W + 1u )
 
-/* The text the notice line shows. The callbacks take no context, so
- * gauge_info_poll sets this before every redraw. */
-static const char * shown_notice = "";
-
 /* The page's rows, cut to INFO_ROW_W glyphs. */
 static void put_row(
     char * buf,
@@ -67,16 +63,11 @@ static void info_link_text( char * buf )
     put_row( buf, "ECU", ( ecu_link() == ECU_LINK_UP ) ? "LINKED" : "NO LINK" );
 }
 
-static void info_notice_text( char * buf )
-{
-    put_text( buf, shown_notice );
-}
-
 /* Text sizes, chosen for the 240 px panel. */
 #define INFO_SCALE UI_TEXT_SCALE( 1 )
 
 /* Rows sit as a block centered on the panel, 134 thousandths of the radius
- * apart, like the flags page. The notice line is below them. */
+ * apart, like the flags page. */
 #define INFO_ROW_Y( n ) ( UI_CY - UI_LEN( 200 ) + ( ( n ) * UI_LEN( 134 ) ) )
 
 static text_widget_t info_page[] = {
@@ -96,13 +87,6 @@ static text_widget_t info_page[] = {
     UI_CENTERED_WIDGET(
         20, INFO_SCALE, INFO_ROW_Y( 2 ), info_link_text, TEXT_ALIGN_LEFT
     ),
-    UI_CENTERED_WIDGET(
-        20,
-        INFO_SCALE,
-        UI_CY + UI_LEN( 550 ),
-        info_notice_text,
-        TEXT_ALIGN_CENTER
-    ),
 };
 #define INFO_PAGE_COUNT ( sizeof( info_page ) / sizeof( info_page[0] ) )
 
@@ -114,23 +98,12 @@ void gauge_info_set_colors(
     text_set_colors( info_page, INFO_PAGE_COUNT, face, ink );
 }
 
-/* The callbacks draw from this, so it is set before anything is drawn. */
-static void info_show( const char * notice )
+void gauge_info_open( uint16_t face )
 {
-    shown_notice = ( notice != NULL ) ? notice : "";
-}
-
-void gauge_info_open(
-    uint16_t face,
-    const char * notice
-)
-{
-    info_show( notice );
     text_init( info_page, INFO_PAGE_COUNT, face );
 }
 
-void gauge_info_poll( const char * notice )
+void gauge_info_poll( void )
 {
-    info_show( notice );
     text_poll( info_page, INFO_PAGE_COUNT );
 }

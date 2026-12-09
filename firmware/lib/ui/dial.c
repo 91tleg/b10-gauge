@@ -15,6 +15,7 @@
 #include "lib/ui/dial_motion.h"
 #include "lib/ui/dial_shape.h"
 #include "lib/ui/font.h"
+#include "lib/ui/popup.h"
 
 /* The most column ranges one row can hold: one per tick and label, and one
  * per screw. */
@@ -637,6 +638,13 @@ static void draw_region(
     int32_t height = ( int32_t )y1 - ( int32_t )y0;
 
     fill_rect( d, x0, y0, x1, y1, region_buf );
+    popup_cover(
+        ( uint16_t )x0,
+        ( uint16_t )y0,
+        ( uint16_t )width,
+        ( uint16_t )height,
+        region_buf
+    );
     ( void )display_blit(
         ( uint16_t )x0,
         ( uint16_t )y0,
@@ -670,6 +678,13 @@ static void draw_frame( const dial_widget_t * d )
             ( int16_t )end,
             region_buf
         );
+        popup_cover(
+            0u,
+            ( uint16_t )row,
+            ( uint16_t )DIAL_PANEL_W,
+            ( uint16_t )count,
+            region_buf
+        );
         ( void )display_blit(
             0u,
             ( uint16_t )row,
@@ -701,10 +716,43 @@ void dial_init(
     draw_frame( d );
 }
 
+/* Redraws one box of the face (see draw_region), clipped to the panel. A box
+ * bigger than the scratch buffer can hold falls back to a full redraw instead
+ * of clipping it. */
+void dial_repaint(
+    const dial_widget_t * d,
+    int16_t x0,
+    int16_t y0,
+    int16_t x1,
+    int16_t y1
+)
+{
+    int16_t left   = x0;
+    int16_t top    = y0;
+    int16_t right  = x1;
+    int16_t bottom = y1;
+    int32_t width;
+    int32_t height;
+    uint32_t pixels;
+
+    clamp_box( &left, &top, &right, &bottom );
+    width  = ( int32_t )right - ( int32_t )left;
+    height = ( int32_t )bottom - ( int32_t )top;
+    pixels = ( uint32_t )width * ( uint32_t )height;
+
+    if ( ( left < right ) && ( top < bottom )
+         && ( pixels <= DIAL_REGION_PIXELS ) )
+    {
+        draw_region( d, left, top, right, bottom );
+    }
+    else
+    {
+        draw_frame( d );
+    }
+}
+
 /* Only the needle moved: redraw the union of where it was and where it is
- * now, not the whole face (see draw_region). A box bigger than the scratch
- * buffer can hold falls back to a full
- * redraw instead of clipping it. */
+ * now, not the whole face. */
 static void redraw_needle(
     const dial_widget_t * d,
     int16_t old_deg
@@ -718,33 +766,16 @@ static void redraw_needle(
     int16_t ny0;
     int16_t nx1;
     int16_t ny1;
-    int16_t x0;
-    int16_t y0;
-    int16_t x1;
-    int16_t y1;
-    int32_t width;
-    int32_t height;
-    uint32_t pixels;
 
     needle_extent( d->cfg, old_deg, &ox0, &oy0, &ox1, &oy1 );
     needle_extent( d->cfg, d->displayed_deg, &nx0, &ny0, &nx1, &ny1 );
-    x0 = ( int16_t )ui_min( ox0, nx0 );
-    y0 = ( int16_t )ui_min( oy0, ny0 );
-    x1 = ( int16_t )ui_max( ox1, nx1 );
-    y1 = ( int16_t )ui_max( oy1, ny1 );
-    clamp_box( &x0, &y0, &x1, &y1 );
-    width  = ( int32_t )x1 - ( int32_t )x0;
-    height = ( int32_t )y1 - ( int32_t )y0;
-    pixels = ( uint32_t )width * ( uint32_t )height;
-
-    if ( ( x0 < x1 ) && ( y0 < y1 ) && ( pixels <= DIAL_REGION_PIXELS ) )
-    {
-        draw_region( d, x0, y0, x1, y1 );
-    }
-    else
-    {
-        draw_frame( d );
-    }
+    dial_repaint(
+        d,
+        ( int16_t )ui_min( ox0, nx0 ),
+        ( int16_t )ui_min( oy0, ny0 ),
+        ( int16_t )ui_max( ox1, nx1 ),
+        ( int16_t )ui_max( oy1, ny1 )
+    );
 }
 
 void dial_poll(

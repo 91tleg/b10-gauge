@@ -10,6 +10,7 @@
 #include "hal_log.h"
 #include "hal_nvm.h"
 #include "minitest.h"
+#include "test/fake_popup.h"
 #include "test/fake_qdec.h"
 #include "text.h"
 
@@ -247,7 +248,7 @@ int main( void )
      * panel turns on; otherwise its widgets land on whatever the panel last
      * showed. */
     CHECK_EQ( text_inits, 1u );
-    CHECK_EQ( text_init_widgets, 5u );
+    CHECK_EQ( text_init_widgets, 4u );
 
     return MT_RESULT();
 }

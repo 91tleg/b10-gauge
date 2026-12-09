@@ -29,6 +29,7 @@ add_executable(preview_ui
   ../firmware/lib/ui/font.c
   ../firmware/lib/ui/font_b612.c
   ../firmware/lib/ui/dial_motion.c
+  ../firmware/lib/ui/popup.c
 )
 target_include_directories(preview_ui PRIVATE
   ../firmware

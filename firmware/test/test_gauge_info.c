@@ -75,8 +75,8 @@ static const char * row( size_t i )
 static void test_the_page_has_a_title_three_rows_and_a_notice( void )
 {
     gauge_info_set_colors( 0x1234u, 0x5678u );
-    gauge_info_open( 0x1234u, "" );
-    CHECK_EQ( page_count, 5u );
+    gauge_info_open( 0x1234u );
+    CHECK_EQ( page_count, 4u );
     CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
     CHECK_EQ( page[1].bg, 0x1234u );
     CHECK_EQ( page[1].fg, 0x5678u );
@@ -104,27 +104,6 @@ static void test_ecu_id_row_shows_the_protocols_text( void )
     id_text = "--.--.--";
 }
 
-static void test_notice_line_follows_what_the_caller_says( void )
-{
-    gauge_info_poll( "SAVED" );
-    CHECK( strcmp( row( 4 ), "SAVED" ) == 0 );
-    gauge_info_poll( "" );
-    CHECK( strcmp( row( 4 ), "" ) == 0 );
-    gauge_info_poll( NULL ); /* treated as nothing */
-    CHECK( strcmp( row( 4 ), "" ) == 0 );
-}
-
-/* The first draw shows the notice it was given, not the one an earlier visit
- * left behind. */
-static void test_the_first_frame_shows_the_notice_it_was_given( void )
-{
-    gauge_info_poll( "OLD" );
-    gauge_info_open( 0x1234u, "SAVED" );
-    CHECK( strcmp( first_frame[4], "SAVED" ) == 0 );
-    gauge_info_open( 0x1234u, "" );
-    CHECK( strcmp( first_frame[4], "" ) == 0 );
-}
-
 /* Every widget must lie inside the panel, at whatever size it is built for. */
 static void test_widgets_fit_the_panel( void )
 {
@@ -141,8 +120,6 @@ int main( void )
     test_the_page_has_a_title_three_rows_and_a_notice();
     test_firmware_version_row();
     test_ecu_id_row_shows_the_protocols_text();
-    test_notice_line_follows_what_the_caller_says();
-    test_the_first_frame_shows_the_notice_it_was_given();
     test_widgets_fit_the_panel();
 
     return MT_RESULT();

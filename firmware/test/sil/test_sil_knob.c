@@ -75,8 +75,14 @@ static void test_each_click_moves_one_page( void )
     CHECK_EQ( nvm_saves, 0u ); /* browsing writes no flash */
 }
 
-/* A long push saves the page and theme, shows SAVED for one second, and does
- * not also change the theme. It fires once however long it lasts. */
+static bool popup_says( const char * text )
+{
+    return ( popup_text != NULL ) && ( strcmp( popup_text, text ) == 0 );
+}
+
+/* A long push saves the page and theme, pops up SAVED for three seconds over
+ * the page, and does not also change the theme. It fires once however long it
+ * lasts. */
 static void test_a_long_push_saves_once( void )
 {
     uint16_t before = page_bg();
@@ -84,14 +90,19 @@ static void test_a_long_push_saves_once( void )
     /* Page 2 is the engine speed, a number page. */
     push( true );
     run( 2100u );
-    CHECK_EQ( strcmp( row( 0 ), "SAVED" ), 0 ); /* the page gives way */
+    CHECK( popup_says( "SAVED" ) );
+    CHECK( strcmp( row( 0 ), ecu_param_info( 2 )->name ) == 0 ); /* stays */
     CHECK_EQ(
         nvm_saves, 2u
     ); /* the page and the theme: the ECU profile is stored already */
     push( false );
-    run( 1500u );
-    CHECK( page != NULL ); /* the page is back */
+    run( 2700u ); /* about 2.8 s after the save */
+    CHECK( popup_says( "SAVED" ) );
+    run( 400u ); /* past 3 s */
+    CHECK( popup_text == NULL );
+    CHECK( page != NULL ); /* the page is drawn again without it */
     CHECK( strcmp( row( 0 ), ecu_param_info( 2 )->name ) == 0 );
+    CHECK_EQ( dial_repaints, 0u );
     CHECK_EQ( page_bg(), before );
     CHECK_EQ( page_now(), 2u );
     CHECK_EQ( stored( "param_idx" ), 2u );
@@ -99,10 +110,10 @@ static void test_a_long_push_saves_once( void )
     /* The same page again writes nothing, but still says SAVED. */
     push( true );
     run( 2100u );
-    CHECK_EQ( strcmp( row( 0 ), "SAVED" ), 0 );
+    CHECK( popup_says( "SAVED" ) );
     CHECK_EQ( nvm_saves, 2u );
     push( false );
-    run( 1500u );
+    run( 3200u );
 
     /* A long hold on a dial page: one save, and the dial stays up at every
      * point, with no number page taking its place. */
@@ -113,10 +124,14 @@ static void test_a_long_push_saves_once( void )
     run( 2100u );
     CHECK( page == NULL );
     CHECK( strcmp( dial_cfg->label, "COOLANT" ) == 0 );
+    CHECK( popup_says( "SAVED" ) );
     run( 1100u ); /* 3.2 s into the hold */
     CHECK( page == NULL );
     CHECK( strcmp( dial_cfg->label, "COOLANT" ) == 0 );
-    run( 1800u ); /* 5 s */
+    CHECK_EQ( dial_repaints, 0u );
+    run( 2200u ); /* 5.4 s: the popup is gone, and only its box redrawn */
+    CHECK( popup_text == NULL );
+    CHECK_EQ( dial_repaints, 1u );
     CHECK( page == NULL );
     push( false );
     run( SETTLE_MS );
@@ -187,7 +202,7 @@ static void test_taps_switch_the_theme_in_ram_only( void )
     uint16_t first;
     uint16_t other;
 
-    run( 1200u );          /* the SAVED notice is over */
+    run( 3200u );          /* the popup is over */
     CHECK( page != NULL ); /* page 5 is a number page */
     first = page_bg();
     push_for( 100u );
@@ -198,6 +213,28 @@ static void test_taps_switch_the_theme_in_ram_only( void )
     run( 200u );
     CHECK_EQ( page_bg(), first );
     CHECK_EQ( nvm_saves, 5u );
+}
+
+/* A theme change under a popup redraws the page, and the popup over it in the
+ * new colors. */
+static void test_a_tap_under_a_popup_keeps_it_on_top( void )
+{
+    uint16_t face;
+    unsigned redraws;
+
+    push_for( 2100u ); /* the theme changed since the last save */
+    CHECK( popup_says( "SAVED" ) );
+    face    = popup_face;
+    redraws = popup_redraws;
+    push_for( 100u );
+    run( 100u );
+    CHECK( popup_says( "SAVED" ) );
+    CHECK( popup_face != face );
+    CHECK_EQ( popup_redraws, redraws + 1u );
+    push_for( 100u ); /* back to the first theme */
+    run( 3200u );
+    CHECK( popup_text == NULL );
+    CHECK_EQ( nvm_saves, 6u ); /* the theme alone */
 }
 
 /* Turning while the knob is pushed moves nothing, then or afterwards. */
@@ -294,6 +331,7 @@ int main( void )
     test_release_just_either_side_of_the_long_time();
     test_a_late_poll_does_not_make_a_long_push();
     test_taps_switch_the_theme_in_ram_only();
+    test_a_tap_under_a_popup_keeps_it_on_top();
     test_a_turn_while_pushed_is_dropped();
     test_an_early_release_abandons_the_clear();
     test_turns_are_ignored_during_a_clear();

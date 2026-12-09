@@ -47,6 +47,10 @@ SCENES = {
     "flags_codes_dark": "Dark: stored codes 2/3",
     "flags_switches_dark": "Dark: input switches",
     "flags_clearing_dark": "Dark: clearing",
+    "boost_saved": "Saved popup: boost",
+    "coolant_saved": "Saved popup: coolant",
+    "digital_load_saved": "Saved popup: digital load",
+    "coolant_saved_dark": "Dark: saved popup, coolant",
 }
 
 

@@ -6,6 +6,7 @@
 
 #include "lib/display/display.h"
 #include "lib/ui/font.h"
+#include "lib/ui/popup.h"
 
 /* The widest row it ever draws is the panel's width. */
 #define TEXT_MAX_ROW_PX ( DISPLAY_WIDTH )
@@ -54,6 +55,9 @@ static void draw_widget(
             }
             row_buf[col] = px;
         }
+        popup_cover(
+            w->rect.x, ( uint16_t )( w->rect.y + row ), row_pixels, 1u, row_buf
+        );
         ( void )display_blit(
             w->rect.x, ( uint16_t )( w->rect.y + row ), row_pixels, 1u, row_buf
         );
