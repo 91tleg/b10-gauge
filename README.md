@@ -1,5 +1,3 @@
-# SSMTron
-
 A round-display gauge for Subaru ECUs that use the SSM1 protocol. It reads the ECU over a serial link, identifies it by ROM ID and shows live values, switch states and trouble codes. The profiles target 1990-94 Legacy ECUs.
 
 ## Controls
@@ -16,9 +14,9 @@ Run from a Nordic Connect SDK v3.2.4 workspace. For the 360 pixel panel, add `-D
 ### nRF52840 DK
 
 ```sh
-west build -b nrf52840dk/nrf52840 /path/to/ssmtron/firmware/app \
-  -d /path/to/ssmtron/firmware/build --pristine
-west flash -d /path/to/ssmtron/firmware/build
+west build -b nrf52840dk/nrf52840 /path/to/repo/firmware/app \
+  -d /path/to/repo/firmware/build --pristine
+west flash -d /path/to/repo/firmware/build
 ```
 
 ### NUCLEO-F411RE
@@ -35,10 +33,10 @@ git checkout FETCH_HEAD
 Then, from the workspace (flashing needs OpenOCD):
 
 ```sh
-west build -b nucleo_f411re /path/to/ssmtron/firmware/app \
-  -d /path/to/ssmtron/firmware/build-stm32 --pristine -- \
+west build -b nucleo_f411re /path/to/repo/firmware/app \
+  -d /path/to/repo/firmware/build-stm32 --pristine -- \
   -DEXTRA_ZEPHYR_MODULES=$HOME/zephyr-modules/hal_stm32
-west flash -d /path/to/ssmtron/firmware/build-stm32 --runner openocd
+west flash -d /path/to/repo/firmware/build-stm32 --runner openocd
 ```
 
 ## Test

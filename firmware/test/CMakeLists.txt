@@ -1,7 +1,7 @@
 # Host-side unit tests (no Zephyr, no HAL):
 #   cmake -S firmware/test -B firmware/build-test && cmake --build firmware/build-test && ctest --test-dir firmware/build-test --output-on-failure
 cmake_minimum_required(VERSION 3.16)
-project(ssmtron_tests C)
+project(b10_gauge_tests C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)

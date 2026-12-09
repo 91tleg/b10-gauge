@@ -91,12 +91,12 @@ def write_gallery(output: Path, size: int) -> None:
     )
     (output / "index.html").write_text(
         "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">"
-        "<title>SSMtron UI preview</title>"
+        "<title>B10 Gauge UI preview</title>"
         "<style>body{background:#20242b;color:#f5f5f5;font:16px system-ui;"
         "margin:2rem}main{display:flex;flex-wrap:wrap;gap:2rem}"
         f"figure{{margin:0;text-align:center}}img{{width:{size}px;height:{size}px}}"
         "figcaption{margin-top:.5rem}</style>"
-        "<h1>SSMtron UI preview</h1><main>"
+        "<h1>B10 Gauge UI preview</h1><main>"
         + cards
         + "</main></html>\n",
         encoding="utf-8",
