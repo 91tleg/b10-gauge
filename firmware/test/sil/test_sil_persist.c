@@ -9,7 +9,7 @@
 #define SAVED_PAGE ( 14u )
 
 /* "save" boots against another ECU, goes to a page of its own and saves it
- * with a long NEXT press. */
+ * with a long push. */
 static void scenario_save( void )
 {
     nvm_item_t items[6];
@@ -33,16 +33,16 @@ static void scenario_save( void )
     boot_fresh( SAVED_KEY ); /* a first run opens on the info page */
     run( 3000u );
     CHECK_EQ( ecu_id(), 0x013170u );
-    /* One tap leaves the info page for page 0, then the rest. */
+    /* One click leaves the info page for page 0, then the rest. */
     for ( size_t i = 0u; i <= SAVED_PAGE; i++ )
     {
-        tap_next();
+        turn( 1 );
     }
     run( 1500u );
     CHECK( strcmp( row( 0 ), ecu_param_info( SAVED_PAGE )->name ) == 0 );
-    button( &next_edges, true );
-    run( 1700u );
-    button( &next_edges, false );
+    push( true );
+    run( 2200u );
+    push( false );
     run( 200u );
 
     /* The save reached the file, whole, with the page and the profile. */

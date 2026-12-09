@@ -4,9 +4,8 @@
  * USART2 stays the console: the on-board ST-LINK carries it over USB.
  * Display SPI1: SCK D3 (PB3), MOSI D11 (PA7), CS D10 (PB6), DC D9 (PC7) and
  * RESET D7 (PA8). SCK is not D13, which also drives the green LED.
- * NEXT is the blue B1 button (PC13). ACTION is a button from D6 (PB10) to
- * GND. The two buttons need different pin numbers: each number has one
- * interrupt line, whatever its port. */
+ * Knob: A D5 (PB4) and B D4 (PB5), which are TIM3's two channels, and its
+ * push switch D6 (PB10), with the common pins to GND. */
 #include <zephyr/dt-bindings/dma/stm32_dma.h>
 
 /* The app in the first 256 KiB, the settings in the last two 128 KiB
@@ -79,12 +78,37 @@
 	};
 
 	zephyr,user {
-		hal-gpios = <&gpioc 13 GPIO_ACTIVE_LOW>,
-			    <&gpiob 6 GPIO_ACTIVE_HIGH>,
+		hal-gpios = <&gpiob 6 GPIO_ACTIVE_HIGH>,
 			    <&gpioc 7 GPIO_ACTIVE_HIGH>,
 			    <&gpioa 8 GPIO_ACTIVE_HIGH>,
 			    <&gpiob 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		hal-qdecs = <&knob_qdec>;
 		hal-uarts = <&usart1>;
 		hal-spis = <&spi1>;
+	};
+};
+
+&tim3_ch1_pb4 {
+	bias-pull-up;
+};
+
+&tim3_ch2_pb5 {
+	bias-pull-up;
+};
+
+/* The knob's decoder: TIM3 in encoder mode 3, which counts every edge of
+ * both channels, with the longest input filter.
+ * st,counts-per-revolution must be 360 (see hal_qdec.c). */
+&timers3 {
+	status = "okay";
+
+	knob_qdec: qdec {
+		compatible = "st,stm32-qdec";
+		status = "okay";
+		pinctrl-0 = <&tim3_ch1_pb4 &tim3_ch2_pb5>;
+		pinctrl-names = "default";
+		st,encoder-mode = <3>;
+		st,input-filter-level = <15>;
+		st,counts-per-revolution = <360>;
 	};
 };

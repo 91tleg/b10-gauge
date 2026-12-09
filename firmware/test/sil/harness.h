@@ -1,7 +1,7 @@
-/* The software-in-the-loop harness: the real gauge, button recognizer, ECU
+/* The software-in-the-loop harness: the real gauge, push recognizer, ECU
  * glue and SSM1 session talk to a simulated ECU over a fake serial line, in
  * simulated time. Only the edges of the system are faked: the UART bytes, the
- * button pins, flash, the display and the text and dial drawing (their text
+ * knob, flash, the display and the text and dial drawing (their text
  * and values are captured, so a test reads what the screen would say).
  *
  * Include this in exactly one source file of each test program: it defines
@@ -26,14 +26,12 @@
 #include "lib/ssm1/ssm1_params.h"
 #include "lib/ui/dial.h"
 #include "lib/ui/text.h"
+#include "test/fake_qdec.h"
 #include "test/minitest.h"
 
 /* A test that runs the real main.c uses the board's ids instead. */
-#ifndef NEXT_ID
-#define NEXT_ID ( ( hal_gpio_id_t )1u )
-#endif
-#ifndef ACTION_ID
-#define ACTION_ID ( ( hal_gpio_id_t )2u )
+#ifndef PUSH_ID
+#define PUSH_ID ( ( hal_gpio_id_t )1u )
 #endif
 #define ROM_KEY  ( 0x3671u )
 #define BYTE_MS  ( 6u ) /* about 5.6 ms per 8E1 byte at 1953 baud */
@@ -259,7 +257,7 @@ static inline void sim_stream( void )
     }
 }
 
-/* ---- the buttons: the HAL's edge latch --------------------------------- */
+/* ---- the knob's push switch: the HAL's edge latch ---------------------- */
 
 typedef struct
 {
@@ -270,8 +268,7 @@ typedef struct
     uint32_t press_at;
 } latch_t;
 
-static latch_t next_edges;
-static latch_t action_edges;
+static latch_t push_edges;
 
 hal_status_t hal_gpio_open(
     hal_gpio_id_t id,
@@ -295,8 +292,10 @@ bool hal_gpio_take_edge(
     uint32_t * timestamp_ms
 )
 {
-    latch_t * l = ( id == ACTION_ID ) ? &action_edges : &next_edges;
+    latch_t * l = &push_edges;
     bool had    = false;
+
+    ( void )id;
 
     if ( l->press_pending )
     {
@@ -319,18 +318,15 @@ bool hal_gpio_take_edge(
     return had;
 }
 
-static inline void button(
-    latch_t * l,
-    bool level
-)
+static inline void push( bool level )
 {
-    l->level   = level;
-    l->at      = now;
-    l->pending = true;
+    push_edges.level   = level;
+    push_edges.at      = now;
+    push_edges.pending = true;
     if ( level )
     {
-        l->press_pending = true;
-        l->press_at      = now;
+        push_edges.press_pending = true;
+        push_edges.press_at      = now;
     }
 }
 
@@ -603,12 +599,11 @@ static inline void run( unsigned ms )
     }
 }
 
-static inline void tap_next( void )
+/* Turns the knob and gives the gauge time to act on it. */
+static inline void turn( int32_t clicks )
 {
-    button( &next_edges, true );
-    run( 40u );
-    button( &next_edges, false );
-    run( 40u );
+    fake_turn( clicks );
+    run( 80u );
 }
 
 static inline const char * row( size_t i )
@@ -659,7 +654,7 @@ static inline void boot_fresh( uint16_t key )
     sim_reset( key );
     ( void )hal_nvm_init();
     CHECK_EQ( ecu_io_init( 0u ), HAL_STATUS_OK );
-    ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
+    ( void )gauge_init( &pins, PUSH_ID, &fake_knob );
 }
 
 /* A gauge that remembers an ECU profile and a saved page, started against an

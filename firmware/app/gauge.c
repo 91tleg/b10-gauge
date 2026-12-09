@@ -190,60 +190,98 @@ static bool clear_allowed( void )
     return !info_shown && ( info != NULL ) && info->trouble_codes;
 }
 
-/* The pages are the ECU's parameters in order, then the info page, then
- * round to the first again. The info page exists without an ECU, so NEXT
- * always has somewhere to go. */
-static void next_page( void )
+/* The pages are the ECU's parameters in order, then the info page, and the
+ * knob goes round them in either direction. The info page exists without an
+ * ECU, so there is always a page to show. Several clicks at once land on one
+ * page, so only that page is drawn. */
+static void turn_pages( int32_t clicks )
 {
-    if ( info_shown )
+    int32_t info_page = ( int32_t )ecu_param_count();
+    int32_t pages     = info_page + 1;
+    int32_t here      = info_shown ? info_page : ( int32_t )selected_idx;
+    /* The remainder takes the sign of clicks, so one more round is added. */
+    int32_t next = ( here + ( clicks % pages ) + pages ) % pages;
+
+    if ( next != here )
     {
-        info_shown   = false;
-        selected_idx = 0u;
-        ( void )ecu_select_param( selected_idx );
+        info_shown = ( next == info_page );
+        if ( !info_shown )
+        {
+            selected_idx = ( size_t )next;
+            ( void )ecu_select_param( selected_idx );
+        }
     }
-    else if ( ( selected_idx + 1u ) >= ecu_param_count() )
+}
+
+/* Turns are dropped, not kept for later, while the knob is pushed and while
+ * a clear or its result is showing: the page a push acts on must not move. */
+static void poll_turn( uint32_t now )
+{
+    int32_t clicks = encoder_take_clicks( now );
+
+    if ( gauge_input_push_down() || ( clear_ui != CLEAR_UI_IDLE ) )
     {
-        info_shown = true;
+        encoder_discard();
+    }
+    else if ( clicks != 0 )
+    {
+        /* Moving to another page ends the power-on sweep. */
+        gauge_sweep_cancel();
+        /* Turning browses in RAM only. */
+        turn_pages( clicks );
     }
     else
     {
-        selected_idx++;
-        ( void )ecu_select_param( selected_idx );
+        /* The knob has not moved. */
     }
 }
 
-static void poll_next( uint32_t now )
+/* The page a push began on. The ECU can change the page under a hold (see
+ * check_identification), and a long push must act only on what the user was
+ * looking at: one begun to save must never clear. */
+typedef struct
 {
-    switch ( gauge_input_next( now, clear_ui != CLEAR_UI_IDLE, true ) )
-    {
-        case NEXT_EVENT_TAP:
-            /* Moving to another page ends the power-on sweep. */
-            gauge_sweep_cancel();
-            /* A short press browses in RAM only. */
-            next_page();
-            break;
+    size_t idx;
+    uint16_t key;
+    bool info;
+    bool codes;
+} pushed_page_t;
 
-        case NEXT_EVENT_HOLD:
-            /* All are attempted, so one failure does not stop the others.
-             * Without a profile there is no page worth keeping. */
-            save_notice_ok = gauge_settings_save_theme( theme_idx );
-            if ( profile_known )
-            {
-                save_notice_ok =
-                    gauge_settings_save_page( selected_idx, profile_key )
-                    && save_notice_ok;
-            }
-            save_notice_active = true;
-            save_notice_start  = now;
-            break;
+static pushed_page_t pushed_page;
 
-        case NEXT_EVENT_NONE:
-        default:
-            break;
-    }
+static void note_pushed_page( void )
+{
+    pushed_page.idx   = selected_idx;
+    pushed_page.key   = profile_key;
+    pushed_page.info  = info_shown;
+    pushed_page.codes = clear_allowed();
 }
 
-/* After a clear result shows, the button must be seen released before a new
+static bool still_on_pushed_page( void )
+{
+    return ( info_shown == pushed_page.info )
+           && ( info_shown
+                || ( ( selected_idx == pushed_page.idx )
+                     && ( profile_key == pushed_page.key )
+                     && ( clear_allowed() == pushed_page.codes ) ) );
+}
+
+/* The info page is not a page to start on, so it saves the theme alone. All
+ * saves are attempted, so one failure does not stop the other. Without a
+ * profile there is no page worth keeping. */
+static void save_settings( uint32_t now )
+{
+    save_notice_ok = gauge_settings_save_theme( theme_idx );
+    if ( !info_shown && profile_known )
+    {
+        save_notice_ok = gauge_settings_save_page( selected_idx, profile_key )
+                         && save_notice_ok;
+    }
+    save_notice_active = true;
+    save_notice_start  = now;
+}
+
+/* After a clear result shows, the switch must be seen released before a new
  * press dismisses it. */
 static bool clear_result_released;
 
@@ -251,81 +289,100 @@ static bool clear_result_released;
  * still be that of an earlier clear, does not describe it. */
 static bool clear_refused;
 
-static void poll_action_gesture( uint32_t now )
+static void start_clear( void )
 {
-    switch ( gauge_input_action( now ) )
+    if ( ecu_clear_start() )
     {
-        case ACTION_EVENT_PRESS:
+        clear_refused = false;
+        clear_ui      = CLEAR_UI_ACTIVE;
+        hal_log_write( "ecu clear: started" );
+    }
+    else
+    {
+        /* The ECU layer refused: nothing has identified itself yet. Say so
+         * at once, instead of showing a clear that is not happening. */
+        clear_refused         = true;
+        clear_ui              = CLEAR_UI_RESULT;
+        clear_result_released = false;
+        hal_log_write( "ecu clear: refused" );
+    }
+}
+
+/* Gives up the rest of this press, so it cannot turn into a tap when it is
+ * released. */
+static void drop_press( void )
+{
+    clear_ui = CLEAR_UI_IDLE;
+    gauge_input_push_reset();
+}
+
+static void poll_push_gesture( uint32_t now )
+{
+    switch ( gauge_input_push( now ) )
+    {
+        case PUSH_EVENT_PRESS:
+            note_pushed_page();
             clear_ui = CLEAR_UI_PRESSED;
             break;
 
-        case ACTION_EVENT_TAP:
+        case PUSH_EVENT_TAP:
             theme_idx = ( theme_idx + 1u ) % THEME_COUNT;
             apply_theme();
             redraw_face = true;
             clear_ui    = CLEAR_UI_IDLE;
             break;
 
-        case ACTION_EVENT_HOLD:
-            if ( clear_allowed() )
+        case PUSH_EVENT_HOLD:
+            /* Only a clear announces itself. A save shows nothing until it
+             * is done, so the state stays as it is. */
+            if ( !still_on_pushed_page() )
+            {
+                drop_press();
+            }
+            else if ( pushed_page.codes )
             {
                 clear_ui = CLEAR_UI_HOLDING;
             }
             else
             {
-                /* Holding does nothing on a page with no trouble codes to
-                 * clear. The press is dropped, so it cannot turn into a tap
-                 * when it is released. */
-                clear_ui = CLEAR_UI_IDLE;
-                gauge_input_action_reset();
+                /* A hold that will save. */
             }
             break;
 
-        case ACTION_EVENT_ABORT:
+        case PUSH_EVENT_ABORT:
             clear_ui = CLEAR_UI_IDLE;
             break;
 
-        case ACTION_EVENT_CLEAR:
-            if ( !clear_allowed() )
+        case PUSH_EVENT_LONG:
+            if ( !still_on_pushed_page() )
             {
-                /* The ECU can change the page under a hold (see
-                 * check_identification). Nothing is cleared unless a
-                 * trouble-code page is still the one on show. */
-                clear_ui = CLEAR_UI_IDLE;
-                gauge_input_action_reset();
+                drop_press();
             }
-            else if ( ecu_clear_start() )
+            else if ( pushed_page.codes )
             {
-                clear_refused = false;
-                clear_ui      = CLEAR_UI_ACTIVE;
-                hal_log_write( "ecu clear: started" );
+                start_clear();
             }
             else
             {
-                /* The ECU layer refused: nothing has identified itself yet.
-                 * Say so at once, instead of showing a clear that is not
-                 * happening. */
-                clear_refused         = true;
-                clear_ui              = CLEAR_UI_RESULT;
-                clear_result_released = false;
-                hal_log_write( "ecu clear: refused" );
+                save_settings( now );
+                drop_press();
             }
             break;
 
-        case ACTION_EVENT_NONE:
+        case PUSH_EVENT_NONE:
         default:
             break;
     }
 }
 
-static void poll_action( uint32_t now )
+static void poll_push( uint32_t now )
 {
     switch ( clear_ui )
     {
         case CLEAR_UI_IDLE:
         case CLEAR_UI_PRESSED:
         case CLEAR_UI_HOLDING:
-            poll_action_gesture( now );
+            poll_push_gesture( now );
             break;
 
         case CLEAR_UI_ACTIVE:
@@ -348,22 +405,20 @@ static void poll_action( uint32_t now )
         default:
             /* A fresh tap dismisses back to the normal screen; it must
              * not re-trigger a clear, so a press only counts once the
-             * button has been seen released since the result appeared
+             * switch has been seen released since the result appeared
              * (it may still be held from the original 2 s press). */
-            if ( !gauge_input_action_down() )
+            if ( !gauge_input_push_down() )
             {
                 /* A release that has settled: contact bounce while the
-                 * button is still held does not count. */
-                if ( gauge_input_action_settled( now ) )
+                 * switch is still held does not count. */
+                if ( gauge_input_push_settled( now ) )
                 {
                     clear_result_released = true;
                 }
             }
-            else if ( clear_result_released
-                      && gauge_input_action_settled( now ) )
+            else if ( clear_result_released && gauge_input_push_settled( now ) )
             {
-                clear_ui = CLEAR_UI_IDLE;
-                gauge_input_action_reset();
+                drop_press();
             }
             else
             {
@@ -708,13 +763,17 @@ static void update_face( uint32_t now_ms )
 
 hal_status_t gauge_init(
     const display_pins_t * pins,
-    hal_gpio_id_t next_btn,
-    hal_gpio_id_t action_btn
+    hal_gpio_id_t push_btn,
+    const encoder_cfg_t * knob
 )
 {
     hal_status_t status = display_init( pins );
 
-    gauge_input_init( next_btn, action_btn );
+    gauge_input_init( push_btn );
+    if ( encoder_open( knob ) != HAL_STATUS_OK )
+    {
+        hal_log_write( "knob not ready" );
+    }
 
     ( void )gauge_settings_load_theme( THEME_COUNT, &theme_idx );
     apply_theme();
@@ -734,8 +793,9 @@ void gauge_poll( uint32_t now_ms )
     restore_selection_once();
     check_identification();
     gauge_input_poll();
-    poll_next( now_ms );
-    poll_action( now_ms );
+    /* The turn first: a push read in this pass already counts as down. */
+    poll_turn( now_ms );
+    poll_push( now_ms );
     if ( save_notice_active
          && ( ( now_ms - save_notice_start ) >= SAVE_NOTICE_MS ) )
     {

@@ -18,6 +18,7 @@ add_subdirectory(../lib/ecu ecu)
 add_subdirectory(../lib/ssm1 ssm1)
 add_subdirectory(../lib/fmt fmt)
 add_subdirectory(../lib/textfit textfit)
+add_subdirectory(../lib/encoder encoder)
 
 enable_testing()
 foreach(t ssm1_cmd ssm1_rx ssm1_romid ssm1_decode ssm1_params ssm1)
@@ -51,30 +52,34 @@ add_test(NAME textfit COMMAND test_textfit)
 add_executable(test_gauge test_gauge.c ../app/gauge.c ../app/gauge_flags.c ../app/gauge_info.c ../app/gauge_input.c ../app/gauge_number.c ../app/gauge_settings.c ../app/gauge_sweep.c)
 target_include_directories(test_gauge PRIVATE ../app ../hal ../lib/display
                                                ../lib/ui)
-target_link_libraries(test_gauge PRIVATE fmt textfit)
+target_link_libraries(test_gauge PRIVATE encoder fmt textfit)
 add_test(NAME gauge COMMAND test_gauge)
 
 add_executable(test_gauge_watch_log test_gauge_watch_log.c ../app/gauge.c ../app/gauge_flags.c ../app/gauge_info.c ../app/gauge_input.c ../app/gauge_number.c ../app/gauge_settings.c ../app/gauge_sweep.c)
 target_include_directories(test_gauge_watch_log
                             PRIVATE ../app ../hal ../lib/display ../lib/ui)
-target_link_libraries(test_gauge_watch_log PRIVATE fmt textfit)
+target_link_libraries(test_gauge_watch_log PRIVATE encoder fmt textfit)
 add_test(NAME gauge_watch_log COMMAND test_gauge_watch_log)
 
 add_executable(test_gauge_dial test_gauge_dial.c ../app/gauge.c ../app/gauge_flags.c ../app/gauge_info.c ../app/gauge_input.c ../app/gauge_number.c ../app/gauge_settings.c ../app/gauge_sweep.c)
 target_include_directories(test_gauge_dial
                             PRIVATE ../app ../hal ../lib/display ../lib/ui)
-target_link_libraries(test_gauge_dial PRIVATE fmt textfit)
+target_link_libraries(test_gauge_dial PRIVATE encoder fmt textfit)
 add_test(NAME gauge_dial COMMAND test_gauge_dial)
 
 add_executable(test_gauge_flags test_gauge_flags.c ../app/gauge.c ../app/gauge_flags.c ../app/gauge_info.c ../app/gauge_input.c ../app/gauge_number.c ../app/gauge_settings.c ../app/gauge_sweep.c)
 target_include_directories(test_gauge_flags
                             PRIVATE ../app ../hal ../lib/display ../lib/ui)
-target_link_libraries(test_gauge_flags PRIVATE fmt textfit)
+target_link_libraries(test_gauge_flags PRIVATE encoder fmt textfit)
 add_test(NAME gauge_flags COMMAND test_gauge_flags)
 
 add_executable(test_gauge_input test_gauge_input.c ../app/gauge_input.c)
 target_include_directories(test_gauge_input PRIVATE ../app ../hal)
 add_test(NAME gauge_input COMMAND test_gauge_input)
+
+add_executable(test_encoder test_encoder.c)
+target_link_libraries(test_encoder PRIVATE encoder)
+add_test(NAME encoder COMMAND test_encoder)
 
 add_executable(test_gauge_sweep test_gauge_sweep.c ../app/gauge_sweep.c)
 target_include_directories(test_gauge_sweep PRIVATE ../app ../hal)
@@ -119,7 +124,7 @@ add_executable(test_gauge_flags_360
   ../app/gauge_settings.c ../app/gauge_sweep.c)
 target_include_directories(test_gauge_flags_360
                             PRIVATE ../app ../hal ../lib/display ../lib/ui)
-target_link_libraries(test_gauge_flags_360 PRIVATE fmt textfit)
+target_link_libraries(test_gauge_flags_360 PRIVATE encoder fmt textfit)
 target_compile_definitions(test_gauge_flags_360 PRIVATE DISPLAY_WIDTH=360u
                                                         DISPLAY_HEIGHT=360u)
 add_test(NAME gauge_flags_360 COMMAND test_gauge_flags_360)

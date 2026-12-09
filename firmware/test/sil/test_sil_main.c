@@ -7,8 +7,7 @@
 #include <setjmp.h>
 
 #include "bsp.h"
-#define NEXT_ID   BSP_GPIO_NEXT
-#define ACTION_ID BSP_GPIO_ACTION
+#define PUSH_ID BSP_GPIO_KNOB_PUSH
 #include "hal/hal_time.h"
 #include "hal/hal_wdt.h"
 #include "test/sil/harness.h"
@@ -127,16 +126,18 @@ static void test_no_display_leaves_the_gauge_running( void )
     CHECK( wdt_feeds >= passes );
 }
 
-/* A press and release of NEXT at 1 s, to see whether the gauge still runs. */
+/* A short push at 1 s, which draws the page again in the other theme, to see
+ * whether the gauge still runs. With no ECU there is one page, so a turn
+ * would show nothing. */
 static void tap_at_one_second( uint32_t at_ms )
 {
     if ( at_ms == 1000u )
     {
-        button( &next_edges, true );
+        push( true );
     }
     if ( at_ms == 1100u )
     {
-        button( &next_edges, false );
+        push( false );
     }
 }
 
@@ -152,7 +153,7 @@ static void test_an_ecu_uart_that_will_not_open_leaves_the_gauge_running( void )
     CHECK_EQ( tx_count, 0u ); /* nothing was ever sent */
     CHECK_EQ( ecu_id(), 0u );
     CHECK( on_frames >= 1u );     /* the first frame was drawn */
-    CHECK( frames_before >= 2u ); /* and the tap changed the page */
+    CHECK( frames_before >= 2u ); /* and the push redrew it */
     CHECK( wdt_feeds >= passes );
 }
 

@@ -28,6 +28,12 @@ int main( void )
         .spi_hz        = BSP_DISPLAY_SPI_HZ
     };
 
+    const encoder_cfg_t knob = {
+        .qdec             = BSP_QDEC_KNOB,
+        .counts_per_click = BSP_KNOB_COUNTS_PER_CLICK,
+        .reversed         = BSP_KNOB_REVERSED
+    };
+
     hal_status_t ecu_status;
     hal_status_t gauge_status;
 
@@ -49,7 +55,7 @@ int main( void )
 
     /* Draw the first frame before anything slow, so the gauge is showing
      * something almost as soon as it powers on. It runs without an ECU. */
-    gauge_status = gauge_init( &display_pins, BSP_GPIO_NEXT, BSP_GPIO_ACTION );
+    gauge_status = gauge_init( &display_pins, BSP_GPIO_KNOB_PUSH, &knob );
     if ( gauge_status != HAL_STATUS_OK )
     {
         hal_log_write( "display not ready" );

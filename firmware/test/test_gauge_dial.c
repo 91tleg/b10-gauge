@@ -8,11 +8,11 @@
 #include "hal/hal_gpio.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
+#include "test/fake_qdec.h"
 #include "test/minitest.h"
 #include "lib/ui/text.h"
 
-#define NEXT_ID   ( ( hal_gpio_id_t )1u )
-#define ACTION_ID ( ( hal_gpio_id_t )2u )
+#define PUSH_ID ( ( hal_gpio_id_t )1u )
 
 /* idx 0: boost/vacuum (dial). idx 1: system voltage (dial). idx 2: an ordinary
  * linear parameter (digital only). */
@@ -303,8 +303,7 @@ typedef struct
     uint32_t timestamp_ms;
 } fake_edge_t;
 
-static fake_edge_t next_edge;
-static fake_edge_t action_edge;
+static fake_edge_t push_edge;
 
 bool hal_gpio_take_edge(
     hal_gpio_id_t id,
@@ -312,14 +311,13 @@ bool hal_gpio_take_edge(
     uint32_t * timestamp_ms
 )
 {
-    fake_edge_t * edge = ( id == ACTION_ID ) ? &action_edge : &next_edge;
-    bool had_edge      = edge->pending;
+    bool had_edge = ( id == PUSH_ID ) && push_edge.pending;
 
     if ( had_edge )
     {
-        *level        = edge->level;
-        *timestamp_ms = edge->timestamp_ms;
-        edge->pending = false;
+        *level            = push_edge.level;
+        *timestamp_ms     = push_edge.timestamp_ms;
+        push_edge.pending = false;
     }
     return had_edge;
 }
@@ -405,29 +403,19 @@ static void tick( uint32_t delta_ms )
     gauge_poll( now );
 }
 
-static void press_next( bool level )
+/* One click to the right, and the loop passes that show the page. */
+static void turn_right( void )
 {
-    next_edge.level        = level;
-    next_edge.timestamp_ms = now;
-    next_edge.pending      = true;
-}
-
-/* One debounced tap: the selection advances when the button is released. */
-static void tap_next( void )
-{
-    press_next( true );
-    tick( 1 );
-    tick( 35 );
-    press_next( false );
+    fake_turn( 1 );
     tick( 1 );
     tick( 35 );
 }
 
-static void press_action( bool level )
+static void push( bool level )
 {
-    action_edge.level        = level;
-    action_edge.timestamp_ms = now;
-    action_edge.pending      = true;
+    push_edge.level        = level;
+    push_edge.timestamp_ms = now;
+    push_edge.pending      = true;
 }
 
 int main( void )
@@ -438,7 +426,7 @@ int main( void )
     const dial_cfg_t * coolant_cfg;
     const dial_cfg_t * o2_cfg;
 
-    ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
+    ( void )gauge_init( &pins, PUSH_ID, &fake_knob );
 
     /* The first frame is the saved page itself, the boost dial, and not a
      * number screen that a dial replaces a moment later. */
@@ -490,8 +478,8 @@ int main( void )
     tick( 1 );
     CHECK_EQ( dial_init_count, 1u );
 
-    /* NEXT selects the voltage: also a dial, but a different one. */
-    tap_next(); /* idx 0 -> 1 */
+    /* A click selects the voltage: also a dial, but a different one. */
+    turn_right(); /* idx 0 -> 1 */
     CHECK_EQ( selected, VOLT_IDX );
     CHECK_EQ( text_init_count, 0u ); /* still no digital screen */
     CHECK_EQ( dial_init_count, 2u );
@@ -510,69 +498,59 @@ int main( void )
     tick( 1 );
     CHECK( last_dial_has_value );
 
-    /* NEXT selects load: not a dial, back to digital. */
-    tap_next();
+    /* A click selects load: not a dial, back to digital. */
+    turn_right();
     CHECK_EQ( selected, LOAD_IDX );
     CHECK_EQ( text_init_count, 1u );
     CHECK_EQ( dial_init_count, 2u );
 
     /* After the last parameter comes the info page, drawn as its own page;
      * the selected parameter stays the last one. */
-    tap_next();
+    turn_right();
     CHECK_EQ( selected, LOAD_IDX );
     CHECK_EQ( text_init_count, 2u );
 
-    /* NEXT wraps back to the boost dial. */
-    tap_next();
+    /* One more wraps back to the boost dial. */
+    turn_right();
     CHECK_EQ( selected, BOOST_IDX );
     CHECK_EQ( dial_init_count, 3u );
     CHECK( last_dial_cfg == boost_cfg );
 
-    /* Holding ACTION on a dial does nothing: there are no trouble codes to
-     * clear here, so no clear starts and the dial stays up. */
-    press_action( true );
-    tick( 1 );
-    tick( 35 );
-    tick( 2500 ); /* well past the 2 s hold */
-    CHECK_EQ( clear_starts, 0u );
-    CHECK_EQ( text_init_count, 2u ); /* no new screen for the hold */
-    CHECK_EQ( dial_init_count, 3u );
-    press_action( false );
-    tick( 1 );
-
-    /* Holding NEXT on a dial saves, but the dial stays up: no number page
+    /* A long push on a dial saves, but the dial stays up: no number page
      * takes its place and the needle is not put back at rest. Frames are
-     * counted through the hold, the notice time and the release. */
-    press_next( true );
+     * counted through the hold, the notice time and the release. There are
+     * no trouble codes here, so no clear starts. */
+    push( true );
     tick( 1 );
     tick( 35 );
-    tick( 1600 ); /* past the 1.5 s hold */
+    tick( 2100 ); /* past the 2 s hold: one event a pass, the hold ... */
+    tick( 1 );    /* ... then the long push */
+    CHECK_EQ( clear_starts, 0u );
     CHECK_EQ( text_init_count, 2u );
     CHECK_EQ( dial_init_count, 3u );
     tick( 1500 ); /* past the 1 s the notice used to last */
     CHECK_EQ( text_init_count, 2u );
     CHECK_EQ( dial_init_count, 3u );
-    press_next( false );
+    push( false );
     tick( 1 );
     tick( 35 );
     CHECK_EQ( selected, BOOST_IDX ); /* a hold does not move the page */
     CHECK_EQ( dial_init_count, 3u );
     CHECK_EQ( text_init_count, 2u );
 
-    tick( 35 ); /* settle the ACTION release before browsing */
     extra_params = true;
-    tap_next(); /* RPM */
-    tap_next(); /* load */
-    tap_next(); /* whole F */
+    turn_right(); /* RPM */
+    turn_right(); /* load */
+    turn_right(); /* whole F */
     CHECK_EQ( last_dial_cfg->style, DIAL_STYLE_UPPER_ARC );
     coolant_cfg = last_dial_cfg;
     CHECK_EQ( last_dial_value, 1800 );
-    tap_next(); /* tenths F */
+    turn_right(); /* tenths F */
     CHECK_EQ( last_dial_value, 1805 );
-    tap_next(); /* hundredths V */
+    turn_right(); /* hundredths V */
     CHECK_EQ( last_dial_cfg->style, DIAL_STYLE_UPPER_ARC );
     CHECK_EQ( last_dial_value, 1425 );
-    tap_next(); /* the oxygen sensor, in hundredths of a volt */
+    turn_right(); /* the oxygen sensor, in hundredths of a volt */
     CHECK_EQ( last_dial_cfg->style, DIAL_STYLE_UPPER_ARC );
     CHECK_EQ( last_dial_value, 45 );
     CHECK( strcmp( last_dial_cfg->label, "O2" ) == 0 );
@@ -580,28 +558,28 @@ int main( void )
     {
         unsigned texts_before = text_init_count;
 
-        tap_next(); /* the same name with other decimals is not that dial */
+        turn_right(); /* the same name with other decimals is not that dial */
         CHECK_EQ( text_init_count, texts_before + 1u );
     }
 
     /* The dial follows the role, not the name. */
-    tap_next(); /* "ECT": another name, but the coolant role */
+    turn_right(); /* "ECT": another name, but the coolant role */
     CHECK( last_dial_cfg == coolant_cfg );
     {
         unsigned texts_before = text_init_count;
 
-        tap_next(); /* "Coolant Temp" with no role gets the number page */
+        turn_right(); /* "Coolant Temp" with no role gets the number page */
         CHECK_EQ( text_init_count, texts_before + 1u );
     }
 
-    /* A tap on ACTION changes the theme, and every dial takes it. */
+    /* A short push changes the theme, and every dial takes it. */
     {
         uint16_t light = boost_cfg->face_bg;
 
-        press_action( true );
+        push( true );
         tick( 1 );
         tick( 35 );
-        press_action( false );
+        push( false );
         tick( 1 );
         tick( 35 );
         CHECK( boost_cfg->face_bg != light );

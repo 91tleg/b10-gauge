@@ -13,7 +13,7 @@
  * Wiring:
  *   Mega pin 18 (TX1) -> shifter B2 -> A2 -> DK P1.01 (UART1 RX)
  *   Mega pin 19 (RX1) <- shifter B1 <- A1 <- DK P1.02 (UART1 TX)
- *   ACTUATOR_PIN -> MOSFET gate -> DK P0.12 (ACTION), MOSFET source -> GND
+ *   ACTUATOR_PIN -> MOSFET gate -> DK P1.06 (knob switch), MOSFET source -> GND
  *   Common ground between the Mega, the shifter and the DK.
  */
 #include "button_actuator.h"

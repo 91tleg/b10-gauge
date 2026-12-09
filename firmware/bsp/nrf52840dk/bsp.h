@@ -2,7 +2,10 @@
 #ifndef BSP_H
 #define BSP_H
 
+#include <stdbool.h>
+
 #include "hal_gpio.h"
+#include "hal_qdec.h"
 #include "hal_spi.h"
 #include "hal_uart.h"
 
@@ -11,17 +14,21 @@
     ( ( hal_uart_id_t )0u ) /* K-line via the level shifter                    \
                              */
 
-/* hal-gpios = < ... > */
-#define BSP_GPIO_NEXT ( ( hal_gpio_id_t )0u ) /* cycles the shown parameter */
+/* hal-gpios = < ... >
+ * No panel is on the bench yet: pin numbers only, nothing to verify against
+ * real hardware until then. */
+#define BSP_GPIO_DISPLAY_CS    ( ( hal_gpio_id_t )0u )
+#define BSP_GPIO_DISPLAY_DC    ( ( hal_gpio_id_t )1u )
+#define BSP_GPIO_DISPLAY_RESET ( ( hal_gpio_id_t )2u )
+#define BSP_GPIO_KNOB_PUSH     ( ( hal_gpio_id_t )3u )
 
-/* No panel is on the bench yet: pin numbers only, nothing to verify
- * against real hardware until then. */
-#define BSP_GPIO_DISPLAY_CS    ( ( hal_gpio_id_t )1u )
-#define BSP_GPIO_DISPLAY_DC    ( ( hal_gpio_id_t )2u )
-#define BSP_GPIO_DISPLAY_RESET ( ( hal_gpio_id_t )3u )
+/* hal-qdecs = < ... > */
+#define BSP_QDEC_KNOB ( ( hal_qdec_id_t )0u )
 
-/* Hold to clear trouble codes; a tap does nothing (see gauge.c). */
-#define BSP_GPIO_ACTION ( ( hal_gpio_id_t )4u )
+/* The knob fitted: counts for one click, and whether right and left are
+ * swapped. */
+#define BSP_KNOB_COUNTS_PER_CLICK ( 4u )
+#define BSP_KNOB_REVERSED         ( false )
 
 /* hal-spis = < ... > */
 #define BSP_SPI_DISPLAY ( ( hal_spi_id_t )0u )

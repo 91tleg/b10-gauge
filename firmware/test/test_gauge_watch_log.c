@@ -1,4 +1,5 @@
-/* Check that gauge_init logs only the button whose watch setup fails. */
+/* Check that gauge_init logs a knob switch or decoder that cannot be set
+ * up. */
 #include <string.h>
 
 #include "app/fw_info.h"
@@ -9,10 +10,10 @@
 #include "hal_log.h"
 #include "hal_nvm.h"
 #include "minitest.h"
+#include "test/fake_qdec.h"
 #include "text.h"
 
-#define NEXT_ID   ( ( hal_gpio_id_t )1u )
-#define ACTION_ID ( ( hal_gpio_id_t )2u )
+#define PUSH_ID ( ( hal_gpio_id_t )1u )
 
 size_t ecu_param_count( void )
 {
@@ -89,20 +90,20 @@ void ecu_id_text(
     }
 }
 
-static bool logged_next_failed;
-static bool logged_action_failed;
+static bool logged_switch_failed;
+static bool logged_knob_failed;
 static unsigned log_count;
 
 void hal_log_write( const char * text )
 {
     log_count++;
-    if ( strcmp( text, "next btn watch failed" ) == 0 )
+    if ( strcmp( text, "knob switch watch failed" ) == 0 )
     {
-        logged_next_failed = true;
+        logged_switch_failed = true;
     }
-    else if ( strcmp( text, "action btn watch failed" ) == 0 )
+    else if ( strcmp( text, "knob not ready" ) == 0 )
     {
-        logged_action_failed = true;
+        logged_knob_failed = true;
     }
 }
 
@@ -142,10 +143,11 @@ hal_status_t hal_gpio_open(
     return HAL_STATUS_OK;
 }
 
-/* NEXT's interrupt line is unavailable; ACTION's is fine. */
+/* The switch's interrupt line is unavailable. */
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
-    return ( id == NEXT_ID ) ? HAL_ERR_IO : HAL_STATUS_OK;
+    ( void )id;
+    return HAL_ERR_IO;
 }
 
 bool hal_gpio_take_edge(
@@ -233,11 +235,12 @@ int main( void )
 {
     static const display_pins_t pins = { 0 };
 
-    ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
+    fake_qdec_open_result = HAL_ERR_IO;
+    ( void )gauge_init( &pins, PUSH_ID, &fake_knob );
 
-    CHECK( logged_next_failed );
-    CHECK( !logged_action_failed );
-    CHECK_EQ( log_count, 1u );
+    CHECK( logged_switch_failed );
+    CHECK( logged_knob_failed );
+    CHECK_EQ( log_count, 2u );
 
     /* On a first run no ECU is remembered, so the first frame is the info
      * page. It must be drawn in full, which clears the panel, before the

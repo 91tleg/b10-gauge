@@ -72,7 +72,7 @@ hal_status_t hal_nvm_load(
     return status;
 }
 
-/* The theme, then the page with its profile: what a long NEXT press stores
+/* The theme, then the page with its profile: what a long push stores
  * once a profile is known. Both are attempted. */
 static bool save_all(
     size_t param,

@@ -48,7 +48,7 @@ static void scenario_fresh( void )
     CHECK_EQ( nvm_saves, 1u );
 
     /* The info page leads to the first page of the ECU that was found. */
-    tap_next();
+    turn( 1 );
     run( 1500u );
     CHECK( voltage_dial_shown() );
 }
@@ -89,7 +89,7 @@ static void scenario_profile_only( void )
     CHECK( strcmp( on_row0, "INFO" ) == 0 );
     CHECK( ecu_param_count() > 0u ); /* the remembered pages are there */
 
-    tap_next();
+    turn( 1 );
     run( 100u );
     CHECK( voltage_dial_shown() );
     run( 3000u );
@@ -111,10 +111,10 @@ static void scenario_unknown( void )
     CHECK_EQ( stored( "param_idx" ), 3u );
     CHECK_EQ( nvm_saves, 0u );
 
-    /* A long NEXT press has no page worth keeping: the theme alone. */
-    button( &next_edges, true );
-    run( 1700u );
-    button( &next_edges, false );
+    /* A long push here has no page worth keeping: the theme alone. */
+    push( true );
+    run( 2200u );
+    push( false );
     run( 200u );
     CHECK_EQ( stored( "ecu_profile" ), ROM_KEY );
     CHECK_EQ( stored( "param_idx" ), 3u );
@@ -144,15 +144,15 @@ static uint32_t codes_page( uint16_t key )
     return idx;
 }
 
-/* ACTION is held on a remembered trouble-code page, and the ECU answers while
- * it is down, so the page is gone before the two seconds are up. Nothing may
- * be cleared, or be reported as refused, from the page that replaced it. */
+/* The knob is held down on a remembered trouble-code page, and the ECU answers
+ * while it is down, so the page is gone before the two seconds are up. Nothing
+ * may be cleared, or be reported as refused, from the page that replaced it. */
 static void hold_while_the_ecu_answers( uint16_t ecu_key )
 {
     boot_remembered( OTHER_KEY, codes_page( OTHER_KEY ), ecu_key );
     sim.alive = false; /* not answering yet */
     run( 100u );
-    button( &action_edges, true );
+    push( true );
     run( 700u ); /* past the tap window: the hold has begun */
     CHECK_EQ( ecu_id(), 0u );
     sim.alive = true;
@@ -163,7 +163,7 @@ static void hold_while_the_ecu_answers( uint16_t ecu_key )
     CHECK_EQ( sim.writes, 0u );
     CHECK( !logged( "ecu clear: started" ) );
     CHECK( !logged( "ecu clear: refused" ) );
-    button( &action_edges, false );
+    push( false );
     run( 200u );
 }
 

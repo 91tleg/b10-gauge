@@ -1,10 +1,11 @@
 /* The power-on sweep with the whole firmware around it: the needle goes to
  * the top of the scale, the bottom and back to rest before the reading shows,
- * and a press of ACTION in the middle of it, which changes the theme and
+ * and a short push in the middle of it, which changes the theme and
  * draws the dial again, ends it instead of leaving the needle chasing a
  * target from the wrong place.
  *
- * "run" lets the sweep finish. "theme" taps ACTION while it is under way. */
+ * "run" lets the sweep finish. "theme" pushes the knob while it is under way.
+ */
 #include "test/sil/harness.h"
 
 /* What the dial was told, millisecond by millisecond, from now to t. */
@@ -84,10 +85,10 @@ static void test_a_theme_change_ends_the_sweep( void )
     CHECK( w.peak > 800 );
     CHECK( w.peak < 1600 ); /* not at the top yet */
 
-    /* A tap on ACTION: the theme changes and the dial is drawn again. */
-    button( &action_edges, true );
+    /* A short push: the theme changes and the dial is drawn again. */
+    push( true );
     run( 40u );
-    button( &action_edges, false );
+    push( false );
     run( 100u );
 
     /* From here on the dial is only ever given the reading: the sweep has

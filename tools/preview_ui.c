@@ -16,8 +16,8 @@
 
 #define PANEL_W (DISPLAY_WIDTH)
 #define PANEL_H (DISPLAY_HEIGHT)
-#define NEXT_ID ((hal_gpio_id_t)1u)
-#define ACTION_ID ((hal_gpio_id_t)2u)
+#define PUSH_ID ((hal_gpio_id_t)1u)
+#define COUNTS_PER_CLICK 4
 
 static uint16_t frame[PANEL_W * PANEL_H];
 static const dial_widget_t *observed_dial;
@@ -41,13 +41,11 @@ static int32_t value;
 static bool value_available = true;
 static bool ecu_available = true;
 static ecu_clear_t clear_result = ECU_CLEAR_IDLE;
-static bool action_edge_pending;
-static uint32_t action_edge_at;
-/* NEXT taps after the power-on sweep, to reach a later page. */
-static bool next_edge_level;
-static bool next_edge_pending;
-static uint32_t next_edge_at;
-static unsigned next_taps;
+static bool push_edge_pending;
+static uint32_t push_edge_at;
+/* Knob clicks after the power-on sweep, to reach a later page. */
+static int32_t turn_clicks;
+static int32_t knob_counts;
 /* What the ECU reports as its ID: 0 until it has identified itself. */
 static uint32_t rom_id_value;
 
@@ -242,19 +240,26 @@ hal_status_t hal_gpio_watch(hal_gpio_id_t id) {
 }
 
 bool hal_gpio_take_edge(hal_gpio_id_t id, bool *level, uint32_t *timestamp_ms) {
-  if ((id == NEXT_ID) && next_edge_pending) {
-    *level = next_edge_level;
-    *timestamp_ms = next_edge_at;
-    next_edge_pending = false;
-    return true;
-  }
-  if ((id != ACTION_ID) || !action_edge_pending) {
+  if ((id != PUSH_ID) || !push_edge_pending) {
     return false;
   }
   *level = true;
-  *timestamp_ms = action_edge_at;
-  action_edge_pending = false;
+  *timestamp_ms = push_edge_at;
+  push_edge_pending = false;
   return true;
+}
+
+hal_status_t hal_qdec_open(hal_qdec_id_t id) {
+  (void)id;
+  knob_counts = 0;
+  return HAL_STATUS_OK;
+}
+
+hal_status_t hal_qdec_take(hal_qdec_id_t id, int32_t *counts) {
+  (void)id;
+  *counts = knob_counts;
+  knob_counts = 0;
+  return HAL_STATUS_OK;
 }
 
 hal_status_t display_init(const display_pins_t *pins) {
@@ -346,14 +351,14 @@ static bool choose_scene(const char *scene) {
     initial_selection = 6u;
     value = 800;
   } else if (strcmp(scene, "info_no_ecu") == 0) {
-    /* No ECU: no pages, so the info page is one tap away. */
+    /* No ECU: no pages, so the info page is one click away. */
     ecu_available = false;
     value_available = false;
-    next_taps = 1u;
+    turn_clicks = 1;
   } else if (strcmp(scene, "info_connected") == 0) {
     initial_selection = 6u; /* the last parameter: the info page is next */
     rom_id_value = 0x013672u;
-    next_taps = 1u;
+    turn_clicks = 1;
   } else if (strcmp(scene, "no_ecu") == 0) {
     ecu_available = false;
     value_available = false;
@@ -497,7 +502,8 @@ int main(int argc, char **argv) {
   if (argc == 4) {
     polls = (unsigned)strtoul(argv[3], NULL, 10);
   }
-  if (gauge_init(&pins, NEXT_ID, ACTION_ID) != HAL_STATUS_OK) {
+  static const encoder_cfg_t knob = {0u, COUNTS_PER_CLICK, false};
+  if (gauge_init(&pins, PUSH_ID, &knob) != HAL_STATUS_OK) {
     return 1;
   }
   if (strncmp(scene, "anim_", 5u) == 0) {
@@ -508,10 +514,10 @@ int main(int argc, char **argv) {
   if ((strcmp(scene, "flags_hold_to_clear") == 0) ||
       (strcmp(scene, "flags_clearing") == 0) ||
       (strcmp(scene, "flags_cleared") == 0)) {
-    /* Hold ACTION: prompt after debounce, clearing after 2 s, then the
+    /* Hold the knob down: prompt after debounce, clearing after 2 s, then the
      * result. */
-    action_edge_at = now;
-    action_edge_pending = true;
+    push_edge_at = now;
+    push_edge_pending = true;
     now += 35u;
     gauge_poll(now);
     if (strcmp(scene, "flags_hold_to_clear") != 0) {
@@ -530,15 +536,8 @@ int main(int argc, char **argv) {
       now += 33u;
       gauge_poll(now);
     }
-    for (unsigned tap = 0u; tap < next_taps; tap++) {
-      next_edge_level = true;
-      next_edge_at = now;
-      next_edge_pending = true;
-      now += 40u;
-      gauge_poll(now);
-      next_edge_level = false;
-      next_edge_at = now;
-      next_edge_pending = true;
+    if (turn_clicks != 0) {
+      knob_counts = turn_clicks * COUNTS_PER_CLICK;
       now += 40u;
       gauge_poll(now);
       now += 40u;

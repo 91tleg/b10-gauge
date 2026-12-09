@@ -56,9 +56,10 @@ add_subdirectory(../lib/textfit textfit)
 add_subdirectory(../lib/display display)
 add_subdirectory(../lib/display/${DISPLAY_DRIVER} ${DISPLAY_DRIVER})
 add_subdirectory(../lib/ui ui)
+add_subdirectory(../lib/encoder encoder)
 
 target_sources(app PRIVATE main.c ecu_io.c fw_info.c gauge.c gauge_flags.c gauge_info.c gauge_input.c gauge_number.c gauge_settings.c gauge_sweep.c)
-target_link_libraries(app PRIVATE bsp fmt ${DISPLAY_DRIVER} hal ssm1 textfit ui)
+target_link_libraries(app PRIVATE bsp encoder fmt ${DISPLAY_DRIVER} hal ssm1 textfit ui)
 
 # See firmware/hil/: this file is absent from every normal build, not just
 # inert, so a production image cannot contain the hang hook by accident.
