@@ -16,8 +16,6 @@ It plays the ECU side of the same session the firmware's own tests simulate:
                              on the real 91 Turbo
   write      aa hi lo data   recorded and printed; the first one can make the
                              ECU go silent, like a real memory write
-
-Values change over time so a dial moves. Needs pyserial.
 """
 
 import argparse
@@ -235,7 +233,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("port", help="the DK's USB serial port")
     parser.add_argument("--echo", action="store_true",
-                        help="echo every received byte, like a real K-line")
+                        help="echo every received byte")
     parser.add_argument("--silence", type=float, default=22.0,
                         help="seconds the ECU stays silent after its first write")
     parser.add_argument("--baud", type=int, default=BAUD,

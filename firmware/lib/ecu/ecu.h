@@ -1,5 +1,5 @@
-/* The ECU interface the app uses, whatever the protocol behind it. One
- * protocol is linked per build; the app supplies bytes and time. */
+/* Single-instance ECU protocol interface. One protocol is linked per build;
+ * the app supplies bytes and time. */
 #ifndef ECU_H
 #define ECU_H
 

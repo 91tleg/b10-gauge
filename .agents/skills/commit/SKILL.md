@@ -23,9 +23,7 @@ Create a git commit in conventional-commit format: `type(scope): description`.
 
 ## Steps
 
-- Run clang-format on the C sources and headers that changed.
 - Use bullets in the body when details are needed.
 - Describe the changes made and their effect.
 - Do not copy the request into the message.
-- Never add a co-author.
 - Do not refer to uncommitted files or internal instructions.

@@ -29,7 +29,7 @@ dev build drops the parity bit the car uses. The baud is
 
 The script plays a 91 Turbo (ROM 3671): it answers the stop, read and ROM ID
 commands, streams values that move, and records writes. `--echo` echoes the
-bytes it receives, as a real K-line does. `--silence` sets how long it goes
+bytes it receives. `--silence` sets how long it goes
 quiet after the first write, like a real memory write. `--sweep` swings the
 voltage reading over its whole range so the needle never rests.
 
