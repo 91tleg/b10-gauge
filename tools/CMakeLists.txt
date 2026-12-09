@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(ssmtron_ui_preview C)
+project(b10_gauge_ui_preview C)
 
 # Observe the real dial poll in the host renderer without changing firmware.
 set_source_files_properties(../firmware/app/gauge.c PROPERTIES

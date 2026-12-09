@@ -24,7 +24,7 @@ set(DTC_OVERLAY_FILE ${BSP_DIR}/board.overlay)
 set(CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/prj.conf ${BSP_DIR}/board.conf)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(ssmtron)
+project(b10_gauge)
 
 # The panel's controller, one per build: gc9a01 (the default, 240 x 240) or
 # st77916 (360 x 360), as

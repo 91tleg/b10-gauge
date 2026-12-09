@@ -252,12 +252,12 @@ def write_index(output: Path, results: dict[str, dict], size: int) -> None:
         )
     (output / "index.html").write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8">'
-        "<title>SSMtron needle animation</title>"
+        "<title>B10 Gauge needle animation</title>"
         "<style>body{background:#20242b;color:#f5f5f5;font:16px system-ui;margin:2rem}"
         ".row{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center}"
         f".gif{{width:{size}px;height:{size}px}}.plot{{background:#fff;max-width:100%}}"
         "section{margin-bottom:2.5rem}a{color:#8ab4f8}</style>"
-        "<h1>SSMtron needle animation</h1>" + "\n".join(cards) + "</html>\n",
+        "<h1>B10 Gauge needle animation</h1>" + "\n".join(cards) + "</html>\n",
         encoding="utf-8",
     )
 
