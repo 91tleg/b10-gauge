@@ -1,4 +1,4 @@
-#include "lib/ssm1/ssm1_params.h"
+#include "lib/ecu/ssm1/ssm1_params.h"
 
 /* Addresses and scalings are for the 1990-94 Legacy ECUs. Verify against a
  * real car before shipping. */
@@ -52,9 +52,6 @@
       .flag_count    = ( uint8_t )( sizeof( arr ) / sizeof( ( arr )[0] ) ),    \
       .trouble_codes = true,                                                   \
       .role          = ECU_ROLE_NONE }
-
-/* ---- flag bits --------------------------------------------------------
- */
 
 static const ecu_flag_t sw0_hitachi_n[] = {
     { "Ignition", 0x80u, true },
@@ -157,8 +154,7 @@ static const ecu_flag_t dtc3_jecs[] = {
     { "52 ParkSw", 0x80u, true },
 };
 
-/* ---- coolant lookup (Hitachi ECUs), deg F -----------------------------
- */
+/* Coolant lookup for Hitachi ECUs, in deg F. */
 
 static const int16_t coolant_hitachi[256] = {
     401, 387, 372, 360, 345, 331, 318, 303, 291, 284, 277, 270, 264, 257, 250,
@@ -180,9 +176,6 @@ static const int16_t coolant_hitachi[256] = {
     -24, -27, -31, -33, -36, -40, -42, -45, -47, -47, -47, -47, -47, -47, -47,
     -47
 };
-
-/* ---- decoders ---------------------------------------------------------
- */
 
 static const ecu_param_info_t VB =
     LIN_AS( ECU_ROLE_VOLTAGE, "System Voltage", "V", 8, 1, 0, 2 );
@@ -287,9 +280,6 @@ static const ecu_param_info_t M3_HN =
     CODES( "Stored Codes 3/3", dtc3_hitachi_n );
 static const ecu_param_info_t M3_T = CODES( "Stored Codes 3/3", dtc3_turbo );
 static const ecu_param_info_t M3_J = CODES( "Stored Codes 3/3", dtc3_jecs );
-
-/* ---- profiles ---------------------------------------------------------
- */
 
 /* 91-94 turbo (ROM 3672) */
 static const ssm1_param_t turbo[] = {

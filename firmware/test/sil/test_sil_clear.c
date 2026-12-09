@@ -63,8 +63,6 @@ static void test_a_held_press_clears_the_codes_through_the_wire( void )
     run( 100u );
 }
 
-/* ---- the ECU goes quiet while it writes its memory --------------------- */
-
 /* Turns to the first trouble code page and pushes until the clear is
  * running. Returns that page's index. */
 static size_t start_a_clear( void )

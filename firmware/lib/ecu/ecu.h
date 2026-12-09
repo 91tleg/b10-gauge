@@ -1,5 +1,5 @@
-/* Single-instance ECU protocol interface. One protocol is linked per build;
- * the app supplies bytes and time. */
+/* The ECU interface the app uses, whatever the protocol behind it. One
+ * protocol is linked per build; the app supplies bytes and time. */
 #ifndef ECU_H
 #define ECU_H
 
@@ -103,19 +103,22 @@ typedef enum
 {
     ECU_CLEAR_IDLE,
     ECU_CLEAR_BUSY,
-    ECU_CLEAR_DONE, /* turn the ignition off, then on */
+    ECU_CLEAR_DONE, /* the ECU answered again after the clear */
     ECU_CLEAR_FAILED
 } ecu_clear_t;
 
 const ecu_link_cfg_t * ecu_link_config( void );
 
 void ecu_init( void );
-/* Call every loop, before feeding bytes: rx timing uses the last tick time.
- */
+
+/* Call every loop, before feeding bytes: rx timing uses the last tick time. */
 void ecu_tick( uint32_t now_ms );
+
 void ecu_feed( uint8_t byte );
+
 /* A received byte had a parity/framing error (its value is untrusted). */
 void ecu_feed_error( void );
+
 /* Copies at most max bytes of pending output; 0 = nothing (or max too
  * small, in which case the output stays queued). */
 size_t ecu_next_tx(
@@ -126,12 +129,14 @@ size_t ecu_next_tx(
 ecu_link_t ecu_link( void );
 
 /* The ECU is identified on its own after ecu_init. Until then the name is
- * NULL and there are no parameters. An ECU that answers with an ID we do
- * not know is named "Unknown" and has no parameters. */
+ * NULL and there are no parameters. An ECU that answers with an ID that has
+ * no profile is named "Unknown" and has no parameters. */
 const char * ecu_name( void );
+
 /* A number that identifies the ECU; 0 until identified. Its low 16 bits are
  * the profile key that ecu_assume_profile takes and returns. */
 uint32_t ecu_id( void );
+
 /* The ECU's identity as the text the info page shows, cut to fit size bytes
  * and always ended with a NUL. Dashes until the ECU is identified. */
 void ecu_id_text(
@@ -141,7 +146,7 @@ void ecu_id_text(
 
 /* Shows a remembered ECU's parameters before it has identified itself, so
  * a gauge can draw its pages at power-on. profile_key is the low 16 bits of
- * a ROM ID from an earlier run; an unknown key uses the first profile.
+ * an ecu_id from an earlier run; an unknown key uses the first profile.
  * Returns the key of the profile actually used. Call it after ecu_init and
  * before the ECU answers.
  * The ECU is still not identified: ecu_name and ecu_id report nothing,
@@ -152,10 +157,14 @@ void ecu_id_text(
 uint16_t ecu_assume_profile( uint16_t profile_key );
 
 size_t ecu_param_count( void );
+
+/* NULL if idx is out of range. */
 const ecu_param_info_t * ecu_param_info( size_t idx );
+
 /* Start monitoring a parameter. False if idx is out of range (so false
  * until a profile is known, identified or assumed). */
 bool ecu_select_param( size_t idx );
+
 /* Latest value; false if never read or stale. For ECU_DEC_FLAGS the value
  * is the raw byte. */
 bool ecu_get_value(
@@ -163,8 +172,8 @@ bool ecu_get_value(
     int32_t * out
 );
 
-/* The ECU streams one parameter at a time, so at most one has a fresh value:
- * the selected one. Finds it; false if none is fresh. */
+/* Only the selected parameter is monitored, so at most one has a fresh
+ * value. Finds it; false if none is fresh. */
 static inline bool ecu_fresh_value(
     const ecu_param_info_t ** info,
     int32_t * value
@@ -187,6 +196,7 @@ static inline bool ecu_fresh_value(
  * back to the selected parameter. False if not identified, unsupported or
  * already running. */
 bool ecu_clear_start( void );
+
 ecu_clear_t ecu_clear_state( void );
 
 #endif /* ECU_H */

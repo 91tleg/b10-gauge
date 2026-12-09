@@ -9,11 +9,11 @@
 #include <string.h>
 
 #include "lib/ecu/ecu.h"
-#include "lib/ssm1/ssm1_cmd.h"
-#include "lib/ssm1/ssm1_decode.h"
-#include "lib/ssm1/ssm1_params.h"
-#include "lib/ssm1/ssm1_romid.h"
-#include "lib/ssm1/ssm1_rx.h"
+#include "lib/ecu/ssm1/ssm1_cmd.h"
+#include "lib/ecu/ssm1/ssm1_decode.h"
+#include "lib/ecu/ssm1/ssm1_params.h"
+#include "lib/ecu/ssm1/ssm1_romid.h"
+#include "lib/ecu/ssm1/ssm1_rx.h"
 
 #define QUIET_MS       ( 80u )   /* line silence required after a stop */
 #define STOP_SETTLE_MS ( 1000u ) /* give up waiting for silence after this */

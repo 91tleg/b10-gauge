@@ -22,8 +22,8 @@
 #include "lib/display/display.h"
 #include "lib/ecu/ecu.h"
 #include "lib/fmt/fmt.h"
-#include "lib/ssm1/ssm1_decode.h"
-#include "lib/ssm1/ssm1_params.h"
+#include "lib/ecu/ssm1/ssm1_decode.h"
+#include "lib/ecu/ssm1/ssm1_params.h"
 #include "lib/ui/dial.h"
 #include "lib/ui/text.h"
 #include "test/fake_popup.h"
@@ -40,8 +40,6 @@
 #define NVM_FILE "sil_nvm.bin"
 
 static uint32_t now;
-
-/* ---- the simulated ECU, behind the serial line ------------------------- */
 
 typedef struct
 {
@@ -258,7 +256,7 @@ static inline void sim_stream( void )
     }
 }
 
-/* ---- the knob's push switch: the HAL's edge latch ---------------------- */
+/* The HAL's edge latch for the knob's push switch. */
 
 typedef struct
 {
@@ -331,7 +329,7 @@ static inline void push( bool level )
     }
 }
 
-/* ---- flash: a small table, kept in a file when a run asks for it ------- */
+/* The flash is a small table, kept in a file when a run asks for it. */
 
 typedef struct
 {
@@ -452,8 +450,6 @@ hal_status_t hal_nvm_load(
     }
     return status;
 }
-
-/* ---- the rest of the edges --------------------------------------------- */
 
 const fw_info_t fw_info = { "sil" };
 
@@ -581,8 +577,6 @@ bool dial_settled( const dial_widget_t * d )
     ( void )d;
     return true; /* the power-on sweep ends at once */
 }
-
-/* ---- driving the whole thing ------------------------------------------- */
 
 static inline void step( void )
 {

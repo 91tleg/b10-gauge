@@ -2,7 +2,7 @@
 
 Covers the three hardware-in-the-loop areas host tests can't reach:
 watchdog recovery, the knob switch's hold-to-clear, and
-exercising `lib/ssm1`/`ecu_io.c` against a real UART peer at real SSM1
+exercising `lib/ecu/ssm1`/`ecu_io.c` against a real UART peer at real SSM1
 baud — all without a car. You already have the Raspberry Pi (test host)
 and the Arduino Mega 2560 (fixture controller); this covers everything else and how
 it all fits together.
@@ -90,12 +90,12 @@ neither changes between runs once the rig is wired up.
 ## What's simulated vs. real
 
 - **Fake ECU** (`fixture/ecu_sim.cpp`): SSM1 protocol taken directly
-  from `lib/ssm1` (`ssm1_cmd.h`, `ssm1_rx.h`, `ssm1_romid.h`), simulating
+  from `lib/ecu/ssm1` (`ssm1_cmd.h`, `ssm1_rx.h`, `ssm1_romid.h`), simulating
   ROM ID `0x3672` ("91-94 Turbo" in `ssm1_params.c`). Runs at 1953 baud
   (the Arduino API only accepts an integer; the real protocol is
   1953.125 — a ~0.0064% deviation, well inside UART tolerance, not a
   claim of bit-exact timing).
-- **Trouble-code clear**: `lib/ssm1/ssm1.c`'s clear sequence is purely
+- **Trouble-code clear**: `lib/ecu/ssm1/ssm1.c`'s clear sequence is purely
   time/write-count based (4 writes, 384 ms apart) once identification
   succeeds — the simulator doesn't need to specially acknowledge a
   clear for it to reach `ECU_CLEAR_DONE`.

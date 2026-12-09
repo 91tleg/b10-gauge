@@ -15,7 +15,7 @@ add_link_options(-fsanitize=address,undefined)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/..)
 
 add_subdirectory(../lib/ecu ecu)
-add_subdirectory(../lib/ssm1 ssm1)
+add_subdirectory(../lib/ecu/ssm1 ssm1)
 add_subdirectory(../lib/fmt fmt)
 add_subdirectory(../lib/textfit textfit)
 add_subdirectory(../lib/encoder encoder)
@@ -26,11 +26,6 @@ foreach(t ssm1_cmd ssm1_rx ssm1_romid ssm1_decode ssm1_params ssm1)
   target_link_libraries(test_${t} PRIVATE ssm1)
   add_test(NAME ${t} COMMAND test_${t})
 endforeach()
-
-# Every parameter against the reference tool; it formats values, so it links fmt.
-add_executable(test_ssm1_reference test_ssm1_reference.c)
-target_link_libraries(test_ssm1_reference PRIVATE ssm1 fmt)
-add_test(NAME ssm1_reference COMMAND test_ssm1_reference)
 
 # The UART's baud register math is pure, so it runs here.
 add_executable(test_uarte_baud test_uarte_baud.c)

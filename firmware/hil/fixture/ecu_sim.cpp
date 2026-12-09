@@ -1,7 +1,7 @@
-/* Fake SSM1 ECU, so the DUT's ecu_io.c/lib/ssm1 stack can be exercised
+/* Fake SSM1 ECU, so the DUT's ecu_io.c/lib/ecu/ssm1 stack can be exercised
  * against a real UART peer at the protocol's real 1953 baud, without a
  * car. Protocol details (command bytes, reply framing, ROM ID format)
- * are taken directly from firmware/lib/ssm1 (ssm1_cmd.h, ssm1_rx.h,
+ * are taken directly from firmware/lib/ecu/ssm1 (ssm1_cmd.h, ssm1_rx.h,
  * ssm1_romid.h), not guessed.
  *
  * Simulates ROM ID 0x3672 ("91-94 Turbo" in ssm1_params.c): RPM at
@@ -24,12 +24,12 @@
 
 #define ECU_BAUD ( 1953 )
 
-#define CMD_LEN ( 4u )
-#define CMD_STOP_0 ( 0x12u )
-#define CMD_ROMID_0 ( 0x00u )
-#define CMD_ROMID_1 ( 0xFFu )
+#define CMD_LEN      ( 4u )
+#define CMD_STOP_0   ( 0x12u )
+#define CMD_ROMID_0  ( 0x00u )
+#define CMD_ROMID_1  ( 0xFFu )
 #define CMD_READ_ECU ( 0x78u )
-#define CMD_WRITE ( 0xAAu )
+#define CMD_WRITE    ( 0xAAu )
 
 /* ROM ID 0x3672 -> r0 | r1<<8 == 0x3672, so r0=0x72, r1=0x36; r2 is not
  * used for profile lookup (ssm1_profile_t.rom_id is 16-bit). The real ECU
@@ -52,8 +52,8 @@ static uint8_t stream_data = 0x40u;
 static unsigned long last_frame_ms;
 static unsigned long last_data_bump_ms;
 
-#define FRAME_PERIOD_MS ( 82ul ) /* the real ECU's frame period */
-#define DATA_BUMP_MS ( 1000ul )  /* cosmetic: RPM "moves" once a second */
+#define FRAME_PERIOD_MS ( 82ul )   /* the real ECU's frame period */
+#define DATA_BUMP_MS    ( 1000ul ) /* cosmetic: RPM "moves" once a second */
 
 static uint8_t cmd[CMD_LEN];
 
@@ -75,7 +75,7 @@ static void handle_command()
     }
     else if ( cmd[0] == CMD_READ_ECU )
     {
-        state = ECU_STREAM_ADDR;
+        state       = ECU_STREAM_ADDR;
         stream_addr = ( ( uint16_t )cmd[1] << 8 ) | cmd[2];
     }
     else if ( cmd[0] == CMD_WRITE )
@@ -134,8 +134,11 @@ static void send_frame()
     }
     else if ( state == ECU_STREAM_ADDR )
     {
-        uint8_t frame[3] = { ( uint8_t )( stream_addr >> 8 ),
-                              ( uint8_t )( stream_addr & 0xFFu ), stream_data };
+        uint8_t frame[3] = {
+            ( uint8_t )( stream_addr >> 8 ),
+            ( uint8_t )( stream_addr & 0xFFu ),
+            stream_data
+        };
         Serial1.write( frame, sizeof( frame ) );
     }
     else
