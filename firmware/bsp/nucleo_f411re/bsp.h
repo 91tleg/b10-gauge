@@ -9,8 +9,9 @@
 #include "hal_spi.h"
 #include "hal_uart.h"
 
-/* hal-uarts = < ... > */
-#define BSP_UART_ECU ( ( hal_uart_id_t )0u ) /* via the level shifter */
+/* hal-uarts = < ... >
+ * The ECU's serial line, through the level shifter. */
+#define BSP_UART_ECU ( ( hal_uart_id_t )0u )
 
 /* hal-gpios = < ... > */
 #define BSP_GPIO_DISPLAY_CS    ( ( hal_gpio_id_t )0u )

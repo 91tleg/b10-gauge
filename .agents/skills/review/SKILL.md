@@ -21,5 +21,7 @@ description: Short checklist for changing code, testing it and reviewing it befo
 ## Before reporting completion
 
 - Reread the diff as a reviewer would.
+- Honor the user's verification scope, including requests not to build the
+  device.
 - Say what ran, what passed and what was not checked. A host test is not a
   hardware test.

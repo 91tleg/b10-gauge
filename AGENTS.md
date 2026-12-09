@@ -1,25 +1,9 @@
-# Repository Guidelines
+# B10 Gauge
 
-## Code
+Firmware in C on Zephyr RTOS for a round-display gauge that reads a 1990-94 Subaru Legacy ECU over the SSM1 serial protocol, for the nRF52840 DK and the NUCLEO-F411RE, plus host tests and Python tools.
 
-- Follow applicable MISRA C guidance.
-- Wrap integer macro values with spaced parentheses, for example
-  `#define RETRY_MS ( 500u )`.
-- Include headers by their full path.
-- Comment where it explains a decision, invariant, or non-obvious behavior.
-- Use plain punctuation and avoid em dashes.
-- Use American English only.
-
-## Workflow
-
-- Before changing code, and before reporting a change complete, follow the
-  `review` skill.
-- Run tests or a firmware build when a change is significant or a specific
-  concern needs checking, not after every small edit. The `verify` skill has
-  the commands.
-- Honor the user's verification scope, including requests not to build the
-  device. Report exactly what ran and what remains unverified.
-- Before creating a branch, commit, or pull request, follow the `commit`
-  skill. Do not add yourself as a co-author.
-
-Skills are in `.agents/skills/`. Each has a link in `.claude/skills/`.
+- Layout: firmware/app is the application, firmware/lib the portable libraries (ECU interface and protocol, UI, display drivers, knob encoder), firmware/hal the drivers for each chip, firmware/bsp the pins and settings for each board, firmware/test the host tests that run without Zephyr.
+- Code: follow applicable MISRA C guidance. Wrap integer macro values in spaced parentheses such as ( 500u ). Include headers by their full path. Comment only to explain a decision, invariant or non-obvious behavior. Use plain punctuation with no em dashes, and American English.
+- Attribution: do not add yourself as a co-author.
+- Style: run clang-format on changed C before committing; CI enforces it.
+- Skills: review, verify, commit and grilling are in .agents/skills.

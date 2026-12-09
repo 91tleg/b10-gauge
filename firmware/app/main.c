@@ -16,8 +16,6 @@
 
 int main( void )
 {
-    /* No backlight line wired yet (see bsp.h); backlight is left at its
-     * default id and unused because has_backlight is false. */
     const display_pins_t display_pins = {
         .spi           = BSP_SPI_DISPLAY,
         .cs            = BSP_GPIO_DISPLAY_CS,
