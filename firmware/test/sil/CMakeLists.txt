@@ -6,14 +6,14 @@ set(SIL_APP_SOURCES
   ../../app/gauge_info.c ../../app/gauge_input.c ../../app/gauge_number.c
   ../../app/gauge_settings.c ../../app/gauge_sweep.c)
 
-foreach(t boot pages clear sweep persist buttons stale firstrun)
+foreach(t boot pages clear sweep persist knob stale firstrun)
   add_executable(test_sil_${t} test_sil_${t}.c ${SIL_APP_SOURCES})
   target_include_directories(test_sil_${t} PRIVATE ../../app ../../hal
                              ../../lib/display ../../lib/ui)
-  target_link_libraries(test_sil_${t} PRIVATE ssm1 fmt textfit)
+  target_link_libraries(test_sil_${t} PRIVATE ssm1 encoder fmt textfit)
 endforeach()
 
-foreach(t boot pages clear buttons stale)
+foreach(t boot pages clear knob stale)
   add_test(NAME sil_${t} COMMAND test_sil_${t})
   set_tests_properties(sil_${t} PROPERTIES LABELS sil)
 endforeach()
@@ -63,7 +63,7 @@ add_executable(test_sil_main test_sil_main.c ../../app/main.c ${SIL_APP_SOURCES}
 target_include_directories(test_sil_main PRIVATE ../../app ../../hal
                            ../../lib/display ../../lib/ui
                            ../../bsp/nrf52840dk)
-target_link_libraries(test_sil_main PRIVATE ssm1 fmt textfit)
+target_link_libraries(test_sil_main PRIVATE ssm1 encoder fmt textfit)
 add_test(NAME sil_main COMMAND test_sil_main)
 add_test(NAME sil_main_nodisplay COMMAND test_sil_main nodisplay)
 add_test(NAME sil_main_nouart COMMAND test_sil_main nouart)

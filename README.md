@@ -2,10 +2,24 @@ A round-display gauge for Subaru ECUs that use the SSM1 protocol. It reads the E
 
 ## Controls
 
-| Button | Tap | Hold |
+One rotary encoder with a push switch.
+
+| Knob | Result |
+| --- | --- |
+| Turn right or left | Next or previous page; the Info page comes after the last |
+| Short push | Light or dark theme |
+| Hold 2 s on a trouble-code page | Clear the codes |
+| Hold 2 s on the Info page | Save the theme |
+| Hold 2 s on any other page | Save the page and theme |
+
+| Knob pin | nRF52840 DK | NUCLEO-F411RE |
 | --- | --- | --- |
-| NEXT | Next page; the Info page comes last | 1.5 s: save the page and theme |
-| ACTION | Light or dark theme | 2 s on a trouble-code page: clear codes |
+| A | D3 (P1.04) | D5 (PB4) |
+| B | D4 (P1.05) | D4 (PB5) |
+| Switch | D5 (P1.06) | D6 (PB10) |
+| Common (both) | GND | GND |
+
+The counts per click and the direction are set in the board's `bsp.h`.
 
 ## Build and flash
 

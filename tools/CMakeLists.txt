@@ -17,6 +17,7 @@ add_executable(preview_ui
   ../firmware/app/gauge_number.c
   ../firmware/app/gauge_settings.c
   ../firmware/app/gauge_sweep.c
+  ../firmware/lib/encoder/encoder.c
   ../firmware/lib/fmt/fmt.c
   ../firmware/lib/textfit/textfit.c
   ../firmware/lib/ui/text.c

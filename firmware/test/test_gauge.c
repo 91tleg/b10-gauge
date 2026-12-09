@@ -1,4 +1,4 @@
-/* Test the button state machines against fake ECU, HAL, and NVM calls.
+/* Test the knob handling against fake ECU, HAL, and NVM calls.
  * Each test phase continues from the previous phase's state. */
 #include <string.h>
 
@@ -9,24 +9,26 @@
 #include "hal/hal_gpio.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
+#include "test/fake_qdec.h"
 #include "test/minitest.h"
 #include "lib/ui/text.h"
 
-#define NEXT_ID   ( ( hal_gpio_id_t )1u )
-#define ACTION_ID ( ( hal_gpio_id_t )2u )
+#define PUSH_ID ( ( hal_gpio_id_t )1u )
 
 static bool clear_started;
 static ecu_clear_t clear_result = ECU_CLEAR_BUSY;
 static size_t last_selected_idx = 999u; /* sentinel: no selection observed */
+static unsigned selects;
 
 size_t ecu_param_count( void )
 {
     return 3u;
 }
 
+/* Parameters 0 and 1 are plain readings; parameter 2 holds trouble codes. */
 const ecu_param_info_t * ecu_param_info( size_t idx )
 {
-    static const ecu_param_info_t info = {
+    static ecu_param_info_t info = {
         .name       = "RPM",
         .unit       = "rpm",
         .unit_neg   = NULL,
@@ -38,16 +40,16 @@ const ecu_param_info_t * ecu_param_info( size_t idx )
         .lookup     = NULL,
         .flags      = NULL,
         .flag_count = 0,
-        .trouble_codes =
-            true /* the clear applies: these tests exercise the buttons */
     };
 
+    info.trouble_codes = ( idx == 2u );
     return ( idx < 3u ) ? &info : NULL;
 }
 
 bool ecu_select_param( size_t idx )
 {
     last_selected_idx = idx;
+    selects++;
     return true;
 }
 
@@ -115,8 +117,9 @@ void hal_log_write( const char * text )
     ( void )text;
 }
 
-static bool nvm_save_called;
-static uint32_t nvm_saved_value;
+static unsigned page_writes;
+static unsigned theme_writes;
+static uint32_t nvm_saved_page;
 
 hal_status_t hal_nvm_save(
     const char * key,
@@ -124,11 +127,15 @@ hal_status_t hal_nvm_save(
     size_t len
 )
 {
-    ( void )key;
-    nvm_save_called = true;
-    if ( len == sizeof( nvm_saved_value ) )
+    if ( ( strcmp( key, "param_idx" ) == 0 )
+         && ( len == sizeof( nvm_saved_page ) ) )
     {
-        ( void )memcpy( &nvm_saved_value, data, len );
+        ( void )memcpy( &nvm_saved_page, data, len );
+        page_writes++;
+    }
+    if ( strcmp( key, "theme" ) == 0 )
+    {
+        theme_writes++;
     }
     return HAL_STATUS_OK;
 }
@@ -166,7 +173,7 @@ hal_status_t hal_gpio_open(
     return HAL_STATUS_OK;
 }
 
-/* One pending edge per button, consumed by the next poll. */
+/* One pending edge of the push switch, consumed by the next poll. */
 typedef struct
 {
     bool level;
@@ -174,8 +181,7 @@ typedef struct
     uint32_t timestamp_ms;
 } fake_edge_t;
 
-static fake_edge_t next_edge;
-static fake_edge_t action_edge;
+static fake_edge_t push_edge;
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
@@ -189,14 +195,13 @@ bool hal_gpio_take_edge(
     uint32_t * timestamp_ms
 )
 {
-    fake_edge_t * edge = ( id == ACTION_ID ) ? &action_edge : &next_edge;
-    bool had_edge      = edge->pending;
+    bool had_edge = ( id == PUSH_ID ) && push_edge.pending;
 
     if ( had_edge )
     {
-        *level        = edge->level;
-        *timestamp_ms = edge->timestamp_ms;
-        edge->pending = false;
+        *level            = push_edge.level;
+        *timestamp_ms     = push_edge.timestamp_ms;
+        push_edge.pending = false;
     }
     return had_edge;
 }
@@ -274,57 +279,80 @@ static void tick( uint32_t delta_ms )
 }
 
 /* Latch an edge at the simulated time; tick() lets gauge.c consume it. */
-static void press_next( bool level )
+static void push( bool level )
 {
-    next_edge.level        = level;
-    next_edge.timestamp_ms = now;
-    next_edge.pending      = true;
+    push_edge.level        = level;
+    push_edge.timestamp_ms = now;
+    push_edge.pending      = true;
 }
 
-static void press_action( bool level )
+static void release( void )
 {
-    action_edge.level        = level;
-    action_edge.timestamp_ms = now;
-    action_edge.pending      = true;
+    push( false );
+    tick( 1 );
+    tick( 35 );
+}
+
+/* A turn, and the loop pass that sees it. */
+static void turn( int32_t clicks )
+{
+    fake_turn( clicks );
+    tick( 20 );
+}
+
+static void tap( void )
+{
+    push( true );
+    tick( 1 );
+    tick( 35 );
+    release();
 }
 
 static void test_brief_press_below_debounce_does_nothing( void )
 {
-    press_action( true );
+    push( true );
     tick( 5 ); /* too brief to debounce */
-    press_action( false );
+    push( false );
     tick( 5 );
     CHECK( !clear_started );
 }
 
 static void test_release_before_threshold_cancels( void )
 {
-    press_action( true );
+    push( true );
     tick( 1 );   /* press observed */
     tick( 35 );  /* past debounce: a press, not yet a hold */
     tick( 500 ); /* still short of the 2 s hold */
-    press_action( false );
+    push( false );
     tick( 1 );    /* released early: back to idle, no clear */
     tick( 2000 ); /* long after, still idle */
     CHECK( !clear_started );
 }
 
+/* Page 2 holds trouble codes: a long push clears there and saves nothing. */
 static void test_hold_past_threshold_triggers_clear( void )
 {
-    press_action( true );
+    page_writes  = 0u;
+    theme_writes = 0u;
+    push( true );
     tick( 1 );
     tick( 35 );   /* undecided: a tap or a hold */
     tick( 1965 ); /* past the tap window it became a hold, and 2 s is up */
     tick( 1 );    /* the poll after: the clear starts */
     CHECK( clear_started );
+    CHECK_EQ( page_writes, 0u );
+    CHECK_EQ( theme_writes, 0u );
 }
 
-static void test_held_button_does_not_retrigger_while_clearing( void )
+static void test_held_switch_does_not_retrigger_while_clearing( void )
 {
-    /* Continues from the trigger above: button is still held. */
-    clear_started = false;
-    clear_result  = ECU_CLEAR_DONE;
-    tick( 1 ); /* clear finishes: shows the result, button still held */
+    /* Continues from the trigger above: the switch is still held. */
+    clear_started     = false;
+    last_selected_idx = 999u;
+    turn( 1 ); /* turning during a clear is dropped */
+    CHECK_EQ( last_selected_idx, 999u );
+    clear_result = ECU_CLEAR_DONE;
+    tick( 1 ); /* clear finishes: shows the result, switch still held */
     tick( 1 ); /* held indefinitely: must not fire a second clear */
     CHECK( !clear_started );
 }
@@ -333,16 +361,16 @@ static void test_dismissing_the_result_does_not_retrigger( void )
 {
     /* Still held from the previous phase; release, then a fresh press
      * dismisses the result screen rather than starting a new clear. */
-    press_action( false );
-    tick( 1 );  /* release seen */
-    tick( 35 ); /* and settled */
-    press_action( true );
+    release();
+    turn( 1 ); /* the result is still up: dropped */
+    CHECK_EQ( last_selected_idx, 999u );
+    push( true );
     tick( 1 );  /* a fresh press starts */
     tick( 35 ); /* past debounce: dismisses the result, not a new clear */
     CHECK( !clear_started );
-    press_action( false );
-    tick( 1 ); /* leave the button released for anything that follows */
-    tick( 35 );
+    release();
+    tick( 20 );
+    CHECK_EQ( last_selected_idx, 999u ); /* nothing was saved up */
 }
 
 /* Selection restore runs only on the first poll, so this test runs first. */
@@ -352,137 +380,156 @@ static void test_restores_saved_selection_on_first_poll( void )
     CHECK_EQ( last_selected_idx, 2 );
 }
 
-/* One debounced tap: the parameter advances on release. */
-static void tap_next( void )
+/* The pages are 0, 1, 2 and then the info page, which selects nothing. This
+ * starts on page 2 and ends on page 0. */
+static void test_turning_goes_round_the_pages_both_ways( void )
 {
-    press_next( true );
-    tick( 1 );
-    tick( 35 );
-    press_next( false );
-    tick( 1 );
-    tick( 35 );
-}
-
-static void test_next_tap_advances_on_release_without_saving( void )
-{
+    page_writes       = 0u;
     last_selected_idx = 999u;
-    nvm_save_called   = false;
-    press_next( true );
-    tick( 1 );
-    tick( 35 ); /* past debounce: still only a candidate press */
+    turn( 1 ); /* 2 -> info */
     CHECK_EQ( last_selected_idx, 999u );
-    press_next( false );
-    tick( 1 );
-    tick( 35 ); /* release settles: one tap */
-    /* From the last parameter the next page is the info page, which selects
-     * no parameter; one more tap goes round to the first. */
-    CHECK_EQ( last_selected_idx, 999u );
-    tap_next();
+    turn( 1 ); /* info -> 0 */
     CHECK_EQ( last_selected_idx, 0u );
-    CHECK( !nvm_save_called );
+    turn( -1 ); /* 0 -> info */
+    CHECK_EQ( last_selected_idx, 0u );
+    turn( -1 ); /* info -> 2 */
+    CHECK_EQ( last_selected_idx, 2u );
+    turn( -1 );
+    CHECK_EQ( last_selected_idx, 1u );
+    turn( -1 );
+    CHECK_EQ( last_selected_idx, 0u );
+    CHECK_EQ( page_writes, 0u ); /* browsing writes no flash */
 }
 
-static void test_next_hold_saves_without_advancing( void )
+/* Clicks that pile up between two polls move once, to where they end. */
+static void test_several_clicks_select_only_the_last_page( void )
 {
+    selects = 0u;
+    turn( 2 ); /* 0 -> 2 */
+    CHECK_EQ( last_selected_idx, 2u );
+    CHECK_EQ( selects, 1u );
+    turn( 4 ); /* a whole round: nowhere to go */
+    CHECK_EQ( selects, 1u );
+    turn( -10 ); /* two rounds and two pages back: 2 -> 0 */
+    CHECK_EQ( last_selected_idx, 0u );
+    CHECK_EQ( selects, 2u );
+}
+
+static void test_part_of_a_click_does_not_move( void )
+{
+    selects          = 0u;
+    fake_qdec_counts = 3;
+    tick( 20 );
+    CHECK_EQ( selects, 0u );
+    fake_qdec_counts = -3;
+    tick( 20 );
+    CHECK_EQ( selects, 0u );
+}
+
+/* On page 0. A long push saves at 2 s, not before, and does not move. */
+static void test_a_long_push_saves_the_page_and_theme( void )
+{
+    page_writes       = 0u;
+    theme_writes      = 0u;
     last_selected_idx = 999u;
-    nvm_save_called   = false;
-    press_next( true );
+    push( true );
     tick( 1 );
     tick( 35 );
-    tick( 1400 ); /* short of the 1.5 s hold */
-    CHECK( !nvm_save_called );
+    tick( 1900 ); /* short of 2 s */
+    CHECK_EQ( page_writes, 0u );
     tick( 100 ); /* crosses it */
-    CHECK( nvm_save_called );
-    CHECK_EQ( nvm_saved_value, 0u ); /* the shown parameter, not the next */
+    CHECK_EQ( page_writes, 1u );
+    CHECK_EQ( nvm_saved_page, 0u );
+    CHECK_EQ( theme_writes, 1u );
+    tick( 5000 ); /* still held: once only */
+    CHECK_EQ( page_writes, 1u );
+    release();
+    CHECK_EQ( last_selected_idx, 999u );
 
-    press_next( false );
+    push( true );
     tick( 1 );
     tick( 35 );
-    CHECK_EQ( last_selected_idx, 999u ); /* release after a save is inert */
+    tick( 2100 );
+    tick( 1 ); /* one event a pass: the hold, then the long push */
+    CHECK_EQ( page_writes, 1u ); /* the same page again: no write */
+    release();
 }
 
-static void test_next_hold_of_saved_selection_skips_the_write( void )
+static void test_a_release_before_two_seconds_saves_nothing( void )
 {
-    nvm_save_called = false;
-    press_next( true );
+    turn( 1 ); /* page 1, not the stored one */
+    page_writes = 0u;
+    push( true );
     tick( 1 );
     tick( 35 );
-    tick( 1600 );
-    CHECK( !nvm_save_called ); /* same index as the stored one */
-    press_next( false );
-    tick( 1 );
-    tick( 35 );
+    tick( 1500 );
+    release();
+    tick( 2000 );
+    CHECK_EQ( page_writes, 0u );
 }
 
-static void test_next_hold_is_held_once( void )
+/* A turn while the knob is pushed is dropped, not kept for later, and the
+ * long push still acts on the page it began on. */
+static void test_turns_while_pushed_are_dropped( void )
 {
-    tap_next(); /* 0 -> 1, so the next hold has something new to save */
-    nvm_save_called = false;
-    press_next( true );
-    tick( 1 );
-    tick( 35 );
-    tick( 1600 );
-    CHECK( nvm_save_called );
-    CHECK_EQ( nvm_saved_value, 1u );
-    nvm_save_called = false;
-    tick( 5000 ); /* still held: no second write */
-    CHECK( !nvm_save_called );
-    press_next( false );
-    tick( 1 );
-    tick( 35 );
-}
-
-static void test_next_wraps_around( void )
-{
+    page_writes       = 0u;
     last_selected_idx = 999u;
-    tap_next(); /* 1 -> 2 */
-    CHECK_EQ( last_selected_idx, 2u );
-    tap_next(); /* 2 -> the info page, which selects nothing */
-    CHECK_EQ( last_selected_idx, 2u );
-    tap_next(); /* the info page -> 0 (wraps) */
-    CHECK_EQ( last_selected_idx, 0u );
+    push( true );
+    fake_turn( 1 ); /* read in the same pass as the press */
+    tick( 1 );
+    tick( 35 );
+    turn( 1 );
+    tick( 2000 );
+    tick( 1 );
+    CHECK_EQ( last_selected_idx, 999u );
+    CHECK_EQ( page_writes, 1u );
+    CHECK_EQ( nvm_saved_page, 1u );
+    release();
+    tick( 20 );
+    CHECK_EQ( last_selected_idx, 999u );
 }
 
-/* The HAL hands over a press first even when the release already
- * happened, so a tap that fits inside one stalled loop pass still counts. */
-static void test_next_tap_across_a_stall_still_counts( void )
+static void test_the_info_page_saves_the_theme_alone( void )
 {
-    last_selected_idx = 999u;
-    press_next( true );
-    tick( 150 ); /* one long pass: sees only the press */
-    press_next( false );
-    tick( 35 ); /* the release arrives on the following pass */
-    CHECK_EQ( last_selected_idx, 1u ); /* 0 -> 1 */
-}
-
-static void test_next_blocked_during_clear( void )
-{
-    press_action( true );
+    /* Reached through page 2, so the page last selected is not the stored
+     * one and saving it would show. */
+    turn( 1 ); /* 1 -> 2 */
+    turn( 1 ); /* 2 -> info */
+    tap();     /* a theme that is not the stored one */
+    page_writes  = 0u;
+    theme_writes = 0u;
+    push( true );
     tick( 1 );
-    tick( 35 ); /* HOLDING */
-
-    last_selected_idx = 999u;
-    press_next( true );
+    tick( 35 );
+    tick( 2100 );
     tick( 1 );
-    tick( 35 );                          /* would normally count as a press */
-    CHECK_EQ( last_selected_idx, 999u ); /* blocked: clear_ui != IDLE */
-
-    press_next( false );
-    tick( 1 );
-    press_action( false );
-    tick( 1 ); /* released before the 2 s hold: back to IDLE */
+    CHECK_EQ( theme_writes, 1u );
+    CHECK_EQ( page_writes, 0u );
+    release();
 }
 
 /* The profile assumed at power-on came from the saved key (the fake store
- * returns 2 for every key). A different ECU answering replaces its pages,
- * and the page goes back to the first. */
-static void test_a_different_ecu_returns_to_the_first_page( void )
+ * returns 2 for every key). A different ECU answering during a long push
+ * replaces the pages and goes back to the first. The push began on a page
+ * that is gone, so it does nothing. */
+static void test_a_different_ecu_drops_a_long_push( void )
 {
     CHECK_EQ( assumed_with, 2u );
+    turn( 2 ); /* info -> 0 -> 1 */
+    tap();     /* a theme that is not the stored one */
+    theme_writes      = 0u;
     last_selected_idx = 999u;
-    fake_rom_id       = 0x013272u; /* a 92 NA, not the assumed profile */
+    push( true );
+    tick( 1 );
+    tick( 35 );
+    tick( 600 );
+    fake_rom_id = 0x013272u; /* a 92 NA, not the assumed profile */
     tick( 1 );
     CHECK_EQ( last_selected_idx, 0u );
+    tick( 2000 );
+    tick( 1 );
+    CHECK_EQ( theme_writes, 0u );
+    release();
 }
 
 int main( void )
@@ -492,22 +539,22 @@ int main( void )
     nvm_load_ok    = true;
     nvm_load_value = 2u; /* valid: ecu_param_count() == 3 */
 
-    ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
+    ( void )gauge_init( &pins, PUSH_ID, &fake_knob );
 
     test_restores_saved_selection_on_first_poll();
     test_brief_press_below_debounce_does_nothing();
     test_release_before_threshold_cancels();
     test_hold_past_threshold_triggers_clear();
-    test_held_button_does_not_retrigger_while_clearing();
+    test_held_switch_does_not_retrigger_while_clearing();
     test_dismissing_the_result_does_not_retrigger();
-    test_next_tap_advances_on_release_without_saving();
-    test_next_hold_saves_without_advancing();
-    test_next_hold_of_saved_selection_skips_the_write();
-    test_next_hold_is_held_once();
-    test_next_wraps_around();
-    test_next_tap_across_a_stall_still_counts();
-    test_next_blocked_during_clear();
-    test_a_different_ecu_returns_to_the_first_page();
+    test_turning_goes_round_the_pages_both_ways();
+    test_several_clicks_select_only_the_last_page();
+    test_part_of_a_click_does_not_move();
+    test_a_long_push_saves_the_page_and_theme();
+    test_a_release_before_two_seconds_saves_nothing();
+    test_turns_while_pushed_are_dropped();
+    test_the_info_page_saves_the_theme_alone();
+    test_a_different_ecu_drops_a_long_push();
 
     return MT_RESULT();
 }

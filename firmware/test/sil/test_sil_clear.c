@@ -25,13 +25,13 @@ static void test_a_held_press_clears_the_codes_through_the_wire( void )
     CHECK( code_page < ecu_param_count() );
     for ( size_t i = 0u; i < code_page; i++ )
     {
-        tap_next();
+        turn( 1 );
     }
     run( 1500u );
     CHECK( strstr( row( 0 ), ecu_param_info( code_page )->name ) != NULL );
 
-    /* Hold ACTION past the prompt and the 2 s bar. */
-    button( &action_edges, true );
+    /* Hold the knob past the prompt and the 2 s bar. */
+    push( true );
     run( 700u );
     CHECK( strstr( row( 9 ), "HOLD TO CLEAR" ) != NULL );
     run( 1800u );
@@ -59,13 +59,13 @@ static void test_a_held_press_clears_the_codes_through_the_wire( void )
     CHECK( strstr( row( 9 ), "CLEARED" ) != NULL );
     CHECK( at_start <= tx_count );
 
-    button( &action_edges, false );
+    push( false );
     run( 100u );
 }
 
 /* ---- the ECU goes quiet while it writes its memory --------------------- */
 
-/* Taps to the first trouble code page and holds ACTION until the clear is
+/* Turns to the first trouble code page and pushes until the clear is
  * running. Returns that page's index. */
 static size_t start_a_clear( void )
 {
@@ -73,10 +73,10 @@ static size_t start_a_clear( void )
 
     for ( size_t i = 0u; i < code_page; i++ )
     {
-        tap_next();
+        turn( 1 );
     }
     run( 1500u );
-    button( &action_edges, true );
+    push( true );
     run( 2500u );
     CHECK_EQ( ecu_clear_state(), ECU_CLEAR_BUSY );
     return code_page;
@@ -158,7 +158,7 @@ static void test_a_quiet_ecu_does_not_end_or_disturb_the_clear( void )
     CHECK( done_at <= ( first_write + 30000u ) );
 
     /* Released and dismissed, the page reads the ECU again. */
-    button( &action_edges, false );
+    push( false );
     run( 200u );
     run( 1500u );
     CHECK( ecu_link() == ECU_LINK_UP );
@@ -201,7 +201,7 @@ static void test_an_ecu_that_never_returns_fails_the_clear( void )
     tx_at_failure = tx_count;
     run( 5000u );
     CHECK( tx_count > tx_at_failure );
-    button( &action_edges, false );
+    push( false );
     run( 100u );
 }
 

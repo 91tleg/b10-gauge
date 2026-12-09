@@ -2,7 +2,10 @@
 #ifndef BSP_H
 #define BSP_H
 
+#include <stdbool.h>
+
 #include "hal_gpio.h"
+#include "hal_qdec.h"
 #include "hal_spi.h"
 #include "hal_uart.h"
 
@@ -10,12 +13,18 @@
 #define BSP_UART_ECU ( ( hal_uart_id_t )0u ) /* via the level shifter */
 
 /* hal-gpios = < ... > */
-#define BSP_GPIO_NEXT          ( ( hal_gpio_id_t )0u ) /* the blue B1 button */
-#define BSP_GPIO_DISPLAY_CS    ( ( hal_gpio_id_t )1u )
-#define BSP_GPIO_DISPLAY_DC    ( ( hal_gpio_id_t )2u )
-#define BSP_GPIO_DISPLAY_RESET ( ( hal_gpio_id_t )3u )
-/* A button from D6 to GND: theme, and hold to clear trouble codes. */
-#define BSP_GPIO_ACTION ( ( hal_gpio_id_t )4u )
+#define BSP_GPIO_DISPLAY_CS    ( ( hal_gpio_id_t )0u )
+#define BSP_GPIO_DISPLAY_DC    ( ( hal_gpio_id_t )1u )
+#define BSP_GPIO_DISPLAY_RESET ( ( hal_gpio_id_t )2u )
+#define BSP_GPIO_KNOB_PUSH     ( ( hal_gpio_id_t )3u )
+
+/* hal-qdecs = < ... > */
+#define BSP_QDEC_KNOB ( ( hal_qdec_id_t )0u )
+
+/* The knob fitted: counts for one click, and whether right and left are
+ * swapped. */
+#define BSP_KNOB_COUNTS_PER_CLICK ( 4u )
+#define BSP_KNOB_REVERSED         ( false )
 
 /* hal-spis = < ... > */
 #define BSP_SPI_DISPLAY ( ( hal_spi_id_t )0u )

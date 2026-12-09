@@ -6,15 +6,12 @@
  * this long before it counts. */
 #define DEBOUNCE_MS ( 30u )
 
-/* ACTION released within this long is a tap; held longer, it is the start
- * of a clear. */
-#define ACTION_TAP_MS ( 500u )
+/* Released within this long is a tap; held longer, it is the start of a
+ * long press. */
+#define PUSH_TAP_MS ( 500u )
 
-/* ACTION requires a sustained press to clear. */
-#define ACTION_HOLD_MS ( 2000u )
-
-/* NEXT held this long is a hold. Short presses are taps. */
-#define NEXT_HOLD_MS ( 1500u )
+/* Saving and clearing both require a press this long. */
+#define PUSH_LONG_MS ( 2000u )
 
 /* The latest edge of a button. An edge is stamped with the time it happened,
  * not the time of the poll that noticed it, so a slow loop still measures how
@@ -33,28 +30,18 @@ typedef struct
     uint32_t aside_at;
 } button_t;
 
-static button_t next_btn;
-static button_t action_btn;
-
-/* NEXT tracks one press at a time; DONE waits out the rest of a press
- * that already held or was refused, so it cannot also tap on release. */
-typedef enum
-{
-    NEXT_IDLE,
-    NEXT_PRESSED,
-    NEXT_DONE
-} next_state_t;
+static button_t button;
 
 typedef enum
 {
-    ACTION_IDLE,
-    ACTION_PRESSED, /* down, not yet a tap or a hold */
-    ACTION_HOLDING,
-    ACTION_QUIET,       /* the clear has started */
-    ACTION_WAIT_RELEASE /* a press was handed back: it ends when released */
-} action_state_t;
+    PUSH_IDLE,
+    PUSH_PRESSED, /* down, not yet a tap or a hold */
+    PUSH_HOLDING,
+    PUSH_QUIET,       /* the long press has been reported */
+    PUSH_WAIT_RELEASE /* a press was handed back: it ends when released */
+} push_state_t;
 
-static action_state_t action_state = ACTION_IDLE;
+static push_state_t push_state = PUSH_IDLE;
 
 /* The next edge: one that was set aside, else the HAL's. */
 static bool read_edge(
@@ -215,134 +202,55 @@ static uint32_t held_for(
     return ( b->release_waiting ? b->release_at : now_ms ) - start_ms;
 }
 
-void gauge_input_init(
-    hal_gpio_id_t next,
-    hal_gpio_id_t action
-)
+void gauge_input_init( hal_gpio_id_t push_btn )
 {
-    next_btn.id   = next;
-    action_btn.id = action;
-    ( void )hal_gpio_open( next_btn.id, HAL_GPIO_INPUT );
-    ( void )hal_gpio_open( action_btn.id, HAL_GPIO_INPUT );
-    if ( hal_gpio_watch( next_btn.id ) != HAL_STATUS_OK )
+    button.id = push_btn;
+    ( void )hal_gpio_open( button.id, HAL_GPIO_INPUT );
+    if ( hal_gpio_watch( button.id ) != HAL_STATUS_OK )
     {
-        hal_log_write( "next btn watch failed" );
-    }
-    if ( hal_gpio_watch( action_btn.id ) != HAL_STATUS_OK )
-    {
-        hal_log_write( "action btn watch failed" );
+        hal_log_write( "knob switch watch failed" );
     }
 }
 
 void gauge_input_poll( void )
 {
-    poll_button( &next_btn );
-    poll_button( &action_btn );
+    poll_button( &button );
 }
 
-next_event_t gauge_input_next(
-    uint32_t now_ms,
-    bool blocked,
-    bool has_params
-)
-{
-    static next_state_t next_state = NEXT_IDLE;
-    static uint32_t next_hold_start;
-    next_event_t event = NEXT_EVENT_NONE;
-    bool ready         = settled( &next_btn, now_ms );
-
-    switch ( next_state )
-    {
-        case NEXT_IDLE:
-            if ( next_btn.level && ready )
-            {
-                if ( !blocked && has_params )
-                {
-                    next_hold_start = next_btn.stable_since;
-                    next_state      = NEXT_PRESSED;
-                }
-                else
-                {
-                    /* Not for us: a press that began while busy. */
-                    next_state = NEXT_DONE;
-                }
-            }
-            break;
-
-        case NEXT_PRESSED:
-            if ( blocked )
-            {
-                next_state = NEXT_DONE;
-            }
-            else if ( !next_btn.level && ready )
-            {
-                /* The release's own time says how long it was down, even
-                 * if the loop only noticed after the hold time passed. */
-                event      = ( ( next_btn.stable_since - next_hold_start )
-                          >= NEXT_HOLD_MS )
-                                 ? NEXT_EVENT_HOLD
-                                 : NEXT_EVENT_TAP;
-                next_state = NEXT_IDLE;
-            }
-            else if ( next_btn.level
-                      && ( held_for( &next_btn, next_hold_start, now_ms )
-                           >= NEXT_HOLD_MS ) )
-            {
-                event      = NEXT_EVENT_HOLD;
-                next_state = NEXT_DONE;
-            }
-            else
-            {
-                /* Continue waiting for release or the hold threshold. */
-            }
-            break;
-
-        case NEXT_DONE:
-        default:
-            if ( !next_btn.level && ready )
-            {
-                next_state = NEXT_IDLE;
-            }
-            break;
-    }
-    return event;
-}
-
-action_event_t gauge_input_action( uint32_t now_ms )
+push_event_t gauge_input_push( uint32_t now_ms )
 {
     /* When the current press began; only this function reads it. */
-    static uint32_t action_hold_start;
-    action_event_t event = ACTION_EVENT_NONE;
+    static uint32_t hold_start;
+    push_event_t event = PUSH_EVENT_NONE;
 
-    switch ( action_state )
+    switch ( push_state )
     {
-        case ACTION_IDLE:
-            if ( action_btn.level && settled( &action_btn, now_ms ) )
+        case PUSH_IDLE:
+            if ( button.level && settled( &button, now_ms ) )
             {
-                action_hold_start = action_btn.stable_since;
-                action_state      = ACTION_PRESSED;
-                event             = ACTION_EVENT_PRESS;
+                hold_start = button.stable_since;
+                push_state = PUSH_PRESSED;
+                event      = PUSH_EVENT_PRESS;
             }
             break;
 
-        case ACTION_PRESSED:
-            if ( !action_btn.level && settled( &action_btn, now_ms ) )
+        case PUSH_PRESSED:
+            if ( !button.level && settled( &button, now_ms ) )
             {
                 /* The release edge's own time says how long it was down,
-                 * even if the loop was slow to notice it. */
-                if ( ( action_btn.stable_since - action_hold_start )
-                     < ACTION_TAP_MS )
-                {
-                    event = ACTION_EVENT_TAP;
-                }
-                action_state = ACTION_IDLE;
+                 * even if the loop was slow to notice it. Too long for a tap
+                 * is still reported, so the caller learns the press ended. */
+                event = ( ( button.stable_since - hold_start ) < PUSH_TAP_MS )
+                            ? PUSH_EVENT_TAP
+                            : PUSH_EVENT_ABORT;
+                push_state = PUSH_IDLE;
             }
-            else if ( action_btn.level
-                      && ( held_for( &action_btn, action_hold_start, now_ms )
-                           >= ACTION_TAP_MS ) )
+            else if ( button.level
+                      && ( held_for( &button, hold_start, now_ms )
+                           >= PUSH_TAP_MS ) )
             {
-                action_state = ACTION_HOLDING;
-                event        = ACTION_EVENT_HOLD;
+                push_state = PUSH_HOLDING;
+                event      = PUSH_EVENT_HOLD;
             }
             else
             {
@@ -350,18 +258,18 @@ action_event_t gauge_input_action( uint32_t now_ms )
             }
             break;
 
-        case ACTION_HOLDING:
-            if ( !action_btn.level && settled( &action_btn, now_ms ) )
+        case PUSH_HOLDING:
+            if ( !button.level && settled( &button, now_ms ) )
             {
-                action_state = ACTION_IDLE; /* let go before the bar */
-                event        = ACTION_EVENT_ABORT;
+                push_state = PUSH_IDLE; /* let go too early */
+                event      = PUSH_EVENT_ABORT;
             }
-            else if ( action_btn.level
-                      && ( held_for( &action_btn, action_hold_start, now_ms )
-                           >= ACTION_HOLD_MS ) )
+            else if ( button.level
+                      && ( held_for( &button, hold_start, now_ms )
+                           >= PUSH_LONG_MS ) )
             {
-                action_state = ACTION_QUIET;
-                event        = ACTION_EVENT_CLEAR;
+                push_state = PUSH_QUIET;
+                event      = PUSH_EVENT_LONG;
             }
             else
             {
@@ -369,33 +277,33 @@ action_event_t gauge_input_action( uint32_t now_ms )
             }
             break;
 
-        case ACTION_WAIT_RELEASE:
-            if ( !action_btn.level && settled( &action_btn, now_ms ) )
+        case PUSH_WAIT_RELEASE:
+            if ( !button.level && settled( &button, now_ms ) )
             {
-                action_state = ACTION_IDLE;
+                push_state = PUSH_IDLE;
             }
             break;
 
-        case ACTION_QUIET:
+        case PUSH_QUIET:
         default:
             break;
     }
     return event;
 }
 
-void gauge_input_action_reset( void )
+void gauge_input_push_reset( void )
 {
     /* A press still down belongs to whatever ended the last gesture, so it
      * is not a new tap or hold. */
-    action_state = action_btn.level ? ACTION_WAIT_RELEASE : ACTION_IDLE;
+    push_state = button.level ? PUSH_WAIT_RELEASE : PUSH_IDLE;
 }
 
-bool gauge_input_action_down( void )
+bool gauge_input_push_down( void )
 {
-    return action_btn.level;
+    return button.level;
 }
 
-bool gauge_input_action_settled( uint32_t now_ms )
+bool gauge_input_push_settled( uint32_t now_ms )
 {
-    return settled( &action_btn, now_ms );
+    return settled( &button, now_ms );
 }

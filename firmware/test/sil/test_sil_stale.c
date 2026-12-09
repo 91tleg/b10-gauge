@@ -8,14 +8,6 @@
 #define LINK_MS   ( 1000u ) /* the link is up while samples are this recent */
 #define SETTLE_MS ( 1500u )
 
-static void press_next_for( unsigned ms )
-{
-    button( &next_edges, true );
-    run( ms );
-    button( &next_edges, false );
-    run( 40u );
-}
-
 /* Every millisecond, a dial shows its own reading or nothing: never another
  * value. */
 static void run_dial_checked(
@@ -87,9 +79,9 @@ static void test_a_dead_page_shows_nothing_and_does_not_block_the_next( void )
     char text[TEXT_MAX + 1u];
 
     /* To page 2, the engine speed in digits, with a fresh reading. */
-    press_next_for( 100u );
+    turn( 1 );
     run( 200u );
-    press_next_for( 100u );
+    turn( 1 );
     run( SETTLE_MS );
     CHECK( page != NULL );
     ( void )fmt_value(
@@ -100,9 +92,7 @@ static void test_a_dead_page_shows_nothing_and_does_not_block_the_next( void )
     /* Page 3 is the coolant dial, and its address gets no answer. */
     sim.dead_addr_set = true;
     sim.dead_addr     = dead;
-    button( &next_edges, true );
-    run( 100u );
-    button( &next_edges, false );
+    turn( 1 );
     for ( unsigned i = 0u; i < 6000u; i++ )
     {
         step();
@@ -146,8 +136,8 @@ static void test_a_dead_page_shows_nothing_and_does_not_block_the_next( void )
     /* Page 4 is a number page. It is asked for at once, not after the pause,
      * and shows its value well inside what is left of it. */
     asked_from = tx_count;
-    press_next_for( 100u );
-    run( 500u );
+    turn( 1 );
+    run( 560u );
     CHECK( find_cmd( asked_from, 0x12u, 0x00u, 0x00u ) < tx_count );
     CHECK(
         ( tx_time[find_cmd( asked_from, 0x12u, 0x00u, 0x00u )]
@@ -181,7 +171,7 @@ static void test_a_stale_flags_byte_shows_dashes_and_the_names_stay( void )
     /* Page 17 is the first switches byte. */
     for ( unsigned i = 4u; i < 17u; i++ )
     {
-        press_next_for( 100u );
+        turn( 1 );
         run( 100u );
     }
     run( SETTLE_MS );

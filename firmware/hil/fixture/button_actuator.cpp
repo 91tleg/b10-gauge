@@ -1,4 +1,4 @@
-/* Drives the DK's ACTION button (P0.12, GPIO_ACTIVE_LOW | GPIO_PULL_UP --
+/* Drives the DK's knob switch (P1.06, GPIO_ACTIVE_LOW | GPIO_PULL_UP --
  * see board.overlay) through a MOSFET to GND, replicating the mechanical
  * switch instead of driving a voltage into the DK's rail. Talks a
  * one-line text protocol over USB serial so firmware/hil/conftest.py can

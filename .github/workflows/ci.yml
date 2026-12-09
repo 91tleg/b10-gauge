@@ -175,7 +175,7 @@ jobs:
             -i firmware/app/fw_info.c \
             -i firmware/lib/display/st77916 \
             firmware/lib/ssm1 firmware/lib/fmt firmware/lib/textfit firmware/lib/ui \
-            firmware/lib/display firmware/app
+            firmware/lib/display firmware/lib/encoder firmware/app
       - name: MISRA check, 360 px panel
         # One panel driver is linked per build, and each compiles only for its
         # own panel size, so the same scan runs again with the other one.
@@ -203,4 +203,4 @@ jobs:
             -i firmware/app/fw_info.c \
             -i firmware/lib/display/gc9a01 \
             firmware/lib/ssm1 firmware/lib/fmt firmware/lib/textfit firmware/lib/ui \
-            firmware/lib/display firmware/app
+            firmware/lib/display firmware/lib/encoder firmware/app

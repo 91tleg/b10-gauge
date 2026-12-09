@@ -13,10 +13,10 @@
 #include "lib/ecu/ecu.h"
 #include "lib/ui/dial.h"
 #include "lib/ui/text.h"
+#include "test/fake_qdec.h"
 #include "test/minitest.h"
 
-#define NEXT_ID   ( ( hal_gpio_id_t )1u )
-#define ACTION_ID ( ( hal_gpio_id_t )2u )
+#define PUSH_ID ( ( hal_gpio_id_t )1u )
 
 /* An active-high bit and an active-low bit, so both polarities are seen. */
 static const ecu_flag_t test_flags[] = {
@@ -221,12 +221,9 @@ hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 }
 
 static uint32_t now;
-static bool action_level;
-static bool action_pending;
-static uint32_t action_at;
-static bool next_level;
-static bool next_pending;
-static uint32_t next_at;
+static bool push_level;
+static bool push_pending;
+static uint32_t push_at;
 
 bool hal_gpio_take_edge(
     hal_gpio_id_t id,
@@ -234,15 +231,13 @@ bool hal_gpio_take_edge(
     uint32_t * timestamp_ms
 )
 {
-    bool is_action = ( id == ACTION_ID );
-    bool had       = is_action ? action_pending : next_pending;
+    bool had = ( id == PUSH_ID ) && push_pending;
 
     if ( had )
     {
-        *level         = is_action ? action_level : next_level;
-        *timestamp_ms  = is_action ? action_at : next_at;
-        action_pending = is_action ? false : action_pending;
-        next_pending   = is_action ? next_pending : false;
+        *level        = push_level;
+        *timestamp_ms = push_at;
+        push_pending  = false;
     }
     return had;
 }
@@ -337,18 +332,19 @@ static void tick( uint32_t delta_ms )
     gauge_poll( now );
 }
 
-static void press_action( bool level )
+static void push( bool level )
 {
-    action_level   = level;
-    action_at      = now;
-    action_pending = true;
+    push_level   = level;
+    push_at      = now;
+    push_pending = true;
 }
 
-static void press_next( bool level )
+/* One click, and the loop passes that show the page. */
+static void turn( int32_t clicks )
 {
-    next_level   = level;
-    next_at      = now;
-    next_pending = true;
+    fake_turn( clicks );
+    tick( 1 );
+    tick( 35 );
 }
 
 /* What widget i would draw right now. */
@@ -452,7 +448,7 @@ static void test_names_stay_when_the_value_is_stale( void )
 
 static void test_clear_hold_prompts_on_the_flags_page( void )
 {
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 ); /* debounced, but still a possible tap: no prompt yet */
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
@@ -461,7 +457,7 @@ static void test_clear_hold_prompts_on_the_flags_page( void )
     CHECK( strcmp( row( 9 ), "   HOLD TO CLEAR" ) == 0 );
     CHECK( strcmp( row( 1 ), "22 Knock    0" ) == 0 ); /* flags still drawn */
 
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 ); /* the release settles: released early, back to idle */
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
@@ -471,7 +467,7 @@ static void test_clearing_shows_dots_that_advance( void )
 {
     char first[TEXT_MAX + 1u];
 
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
     tick( 2000 ); /* past the tap window and the 2 s hold */
@@ -496,14 +492,14 @@ static void test_clear_result_is_shown_on_the_page( void )
     face_before = page[1].bg;
 
     /* Dismiss with a fresh press. */
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 ); /* the release settles */
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 ); /* settled: this dismisses the result */
-    tick( 1 );  /* the next loop pass, button still down */
-    press_action( false );
+    tick( 1 );  /* the next loop pass, switch still down */
+    push( false );
     tick( 1 );
     tick( 35 );
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
@@ -512,30 +508,19 @@ static void test_clear_result_is_shown_on_the_page( void )
 }
 
 /* A tap in the fake is a press and a release inside the tap window. */
-static void tap_action( void )
+static void tap( void )
 {
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 ); /* the release has to settle too */
 }
 
-/* One debounced NEXT tap: on to the next page on release. */
-static void tap_next( void )
-{
-    press_next( true );
-    tick( 1 );
-    tick( 35 );
-    press_next( false );
-    tick( 1 );
-    tick( 35 );
-}
-
 /* Every page the gauge draws must show its own content on the first frame,
  * not what the page before it left behind: the first frame is checked
- * against what the page says once it is polled. Walks NEXT once round the
+ * against what the page says once it is polled. Turns once round the
  * whole cycle, back to where it began: the code and switch pages, the number
  * page and the info page. */
 static void test_each_page_draws_its_own_content_first( void )
@@ -544,7 +529,7 @@ static void test_each_page_draws_its_own_content_first( void )
     {
         unsigned before = frames_drawn;
 
-        tap_next();
+        turn( 1 );
         if ( frames_drawn != before )
         {
             for ( size_t i = 0; ( i < page_count ) && ( i < 16u ); i++ )
@@ -555,40 +540,36 @@ static void test_each_page_draws_its_own_content_first( void )
     }
 }
 
-/* A switch page has no trouble codes to clear: holding ACTION there does
- * nothing, not even a prompt, and the press is dropped without turning into
- * a theme tap when it is released. */
-static void test_hold_on_a_switch_page_does_nothing( void )
+/* A switch page has no trouble codes to clear: a long push there saves, with
+ * no clear prompt, and the release after it is not a theme tap. */
+static void test_a_long_push_on_a_switch_page_saves( void )
 {
     uint16_t face_before;
     unsigned starts_before = clear_starts;
 
-    press_next( true );
-    tick( 1 );
-    tick( 35 );
-    press_next( false );
-    tick( 1 );
-    tick( 35 ); /* a NEXT tap: on to the switch page */
+    turn( 1 ); /* on to the switch page */
     CHECK( strcmp( row( 0 ), "   Input Switches" ) == 0 );
     face_before = page[1].bg;
 
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
     tick( 500 ); /* past the tap window: a code page would prompt here */
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
     tick( 2500 ); /* well past the 2 s hold */
+    tick( 1 );
     CHECK_EQ( clear_starts, starts_before );
-    CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
+    CHECK( strstr( row( 9 ), "SAVED" ) != NULL );
 
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 );
     CHECK_EQ( page[1].bg, face_before ); /* no theme change either */
+    tick( 2000 );                        /* the notice ends */
 
     /* A plain value page is a number screen: the page is named even before
      * the ECU has sent a value, and dashes stand in for the value. */
-    tap_next();
+    turn( 1 );
     CHECK_EQ( page_count, 3u ); /* name, value and unit */
     check_widgets_fit_the_panel();
     {
@@ -604,17 +585,16 @@ static void test_hold_on_a_switch_page_does_nothing( void )
 
     /* The info page follows the last parameter. It shows the firmware
      * version, the ECU ID as dashes and no link. */
-    tap_next();
+    turn( 1 );
     CHECK_EQ( page_count, 5u );
     CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
     CHECK( strcmp( row( 1 ), "FW      9.9.9-test" ) == 0 );
     CHECK( strcmp( row( 2 ), "ECU ID  --.--.--" ) == 0 );
     CHECK( strcmp( row( 3 ), "ECU     NO LINK" ) == 0 );
 
-    /* Holding ACTION here does nothing: no prompt, no clear, and releasing
-     * the press is not a theme tap. */
+    /* A long push here never clears, and releasing it is not a theme tap. */
     face_before = page[1].bg;
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
     tick( 500 ); /* past the tap window */
@@ -622,13 +602,15 @@ static void test_hold_on_a_switch_page_does_nothing( void )
     tick( 2000 ); /* past where a clear would start */
     CHECK_EQ( clear_starts, starts_before );
     CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 );
     CHECK_EQ( page[1].bg, face_before );
 
-    /* Round to the first page for the tests after this one. */
-    tap_next();
+    /* Round to the first page, with the SAVED notice over, for the tests
+     * after this one. */
+    tick( 1000 );
+    turn( 1 );
     CHECK( strcmp( row( 0 ), "  Stored Codes 2/3" ) == 0 );
 }
 
@@ -638,7 +620,7 @@ static void test_hold_on_a_switch_page_does_nothing( void )
 static void test_a_refused_clear_is_reported_as_refused( void )
 {
     clear_start_ok = false;
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
     tick( 2600 ); /* past the prompt and the 2 s hold */
@@ -647,92 +629,98 @@ static void test_a_refused_clear_is_reported_as_refused( void )
     CHECK( strcmp( last_log, "ecu clear: refused" ) == 0 );
 
     /* Release, then a fresh press dismisses the result as usual. */
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 );
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 );
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
     clear_start_ok = true;
 }
 
-/* While the button is still held from the clear, a bounce of the contact is
+/* While the switch is still held from the clear, a bounce of the contact is
  * not a release: the result stays until a real release and a fresh press. */
 static void test_a_release_bounce_does_not_dismiss_a_result( void )
 {
     clear_start_ok = false;
-    press_action( true );
+    push( true );
     tick( 1 );
     tick( 35 );
     tick( 2600 );
     tick( 1 );
     CHECK( strcmp( row( 9 ), "    CLEAR FAILED" ) == 0 );
 
-    press_action( false ); /* the contact opens for a moment... */
+    push( false ); /* the contact opens for a moment... */
     tick( 1 );
-    press_action( true ); /* ...and closes again */
+    push( true ); /* ...and closes again */
     tick( 1 );
     tick( 35 );
     tick( 100 );
     CHECK( strcmp( row( 9 ), "    CLEAR FAILED" ) == 0 ); /* still shown */
 
-    press_action( false ); /* a real release... */
+    push( false ); /* a real release... */
     tick( 1 );
     tick( 35 );
-    press_action( true ); /* ...and a fresh press dismisses it */
+    push( true ); /* ...and a fresh press dismisses it */
     tick( 1 );
     tick( 35 );
     tick( 1 );
-    press_action( false );
+    push( false );
     tick( 1 );
     tick( 35 );
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) );
     clear_start_ok = true;
 }
 
-static void test_action_tap_switches_to_dark_and_back( void )
+static void test_a_tap_switches_to_dark_and_back( void )
 {
-    tap_action();
+    tap();
     CHECK_EQ( page_count, 10u );       /* the same page, drawn again */
     CHECK_EQ( last_page_bg, 0x0000u ); /* black face */
     CHECK_EQ( page[1].bg, 0x0000u );
     CHECK_EQ( page[1].fg, 0x9CD3u );                        /* inverted ink */
     CHECK( strspn( row( 9 ), " " ) == strlen( row( 9 ) ) ); /* no prompt */
 
-    tap_action();
+    tap();
     CHECK_EQ( last_page_bg, 0xEF5Bu );
     CHECK_EQ( page[1].bg, 0xEF5Bu );
     CHECK_EQ( page[1].fg, 0x632Cu );
 }
 
-static void test_theme_is_saved_only_by_a_next_hold( void )
+static void test_theme_is_saved_only_by_a_long_push( void )
 {
-    tap_action();                /* dark */
-    CHECK_EQ( theme_saves, 0u ); /* a tap writes nothing */
+    unsigned saves_before;
 
-    press_next( true );
+    turn( 1 ); /* off the code page, where a long push clears instead */
+    saves_before = theme_saves;
+    tap();                                 /* dark */
+    CHECK_EQ( theme_saves, saves_before ); /* a tap writes nothing */
+
+    push( true );
     tick( 1 );
     tick( 35 );
-    tick( 1500 ); /* held for the save */
-    CHECK_EQ( theme_saves, 1u );
+    tick( 2000 ); /* held for the save */
+    tick( 1 );
+    CHECK_EQ( theme_saves, saves_before + 1u );
     CHECK_EQ( saved_theme_value, 1u );
     CHECK( strspn( row( 9 ), " " ) != strlen( row( 9 ) ) ); /* SAVED */
 
-    press_next( false );
+    push( false );
     tick( 1 );
     tick( 35 );
-    tap_action(); /* back to light so nothing after is affected */
+    tap(); /* back to light so nothing after is affected */
+    turn( -1 );
 }
 
 int main( void )
 {
     static const display_pins_t pins = { 0 };
 
-    ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
+    ( void )gauge_init( &pins, PUSH_ID, &fake_knob );
 
     test_first_frame_is_the_saved_page();
     test_panel_turns_on_after_exactly_the_first_frame();
@@ -749,9 +737,9 @@ int main( void )
     test_a_refused_clear_is_reported_as_refused();
     test_a_release_bounce_does_not_dismiss_a_result();
     test_each_page_draws_its_own_content_first();
-    test_hold_on_a_switch_page_does_nothing();
-    test_action_tap_switches_to_dark_and_back();
-    test_theme_is_saved_only_by_a_next_hold();
+    test_a_long_push_on_a_switch_page_saves();
+    test_a_tap_switches_to_dark_and_back();
+    test_theme_is_saved_only_by_a_long_push();
 
     return MT_RESULT();
 }
