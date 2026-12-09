@@ -166,7 +166,7 @@ jobs:
             -I firmware \
             -I firmware/hal \
             -I firmware/lib/ecu \
-            -I firmware/lib/ssm1 \
+            -I firmware/lib/ecu/ssm1 \
             -I firmware/lib/fmt \
             -I firmware/lib/ui \
             -I firmware/lib/display \
@@ -174,7 +174,8 @@ jobs:
             -I firmware/bsp/nrf52840dk \
             -i firmware/app/fw_info.c \
             -i firmware/lib/display/st77916 \
-            firmware/lib/ssm1 firmware/lib/fmt firmware/lib/textfit firmware/lib/ui \
+            firmware/lib/ecu/ssm1 firmware/lib/fmt firmware/lib/textfit \
+            firmware/lib/ui \
             firmware/lib/display firmware/lib/encoder firmware/app
       - name: MISRA check, 360 px panel
         # One panel driver is linked per build, and each compiles only for its
@@ -194,7 +195,7 @@ jobs:
             -I firmware \
             -I firmware/hal \
             -I firmware/lib/ecu \
-            -I firmware/lib/ssm1 \
+            -I firmware/lib/ecu/ssm1 \
             -I firmware/lib/fmt \
             -I firmware/lib/ui \
             -I firmware/lib/display \
@@ -202,5 +203,6 @@ jobs:
             -I firmware/bsp/nrf52840dk \
             -i firmware/app/fw_info.c \
             -i firmware/lib/display/gc9a01 \
-            firmware/lib/ssm1 firmware/lib/fmt firmware/lib/textfit firmware/lib/ui \
+            firmware/lib/ecu/ssm1 firmware/lib/fmt firmware/lib/textfit \
+            firmware/lib/ui \
             firmware/lib/display firmware/lib/encoder firmware/app

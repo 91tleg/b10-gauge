@@ -720,9 +720,6 @@ static void test_stray_bytes_before_start( void )
     CHECK_EQ( wrong_values, 0 );
 }
 
-/* ---- clearing trouble codes -------------------------------------------
- */
-
 static void check_clear_writes( void )
 {
     uint8_t want = ( prof->clear_mode == SSM1_CLEAR_ZERO )

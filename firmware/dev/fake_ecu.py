@@ -41,7 +41,7 @@ RESYNC_S = 0.1
 # info page only.
 CLEAR_ADDR = 0x15F0
 
-# Raw bytes by address for the 91 Turbo profile (lib/ssm1/ssm1_params.c).
+# Raw bytes by address for the 91 Turbo profile (lib/ecu/ssm1/ssm1_params.c).
 # Each entry is a function of seconds since start. Everything else reads a
 # fixed value derived from its address.
 RAW = {
