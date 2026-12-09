@@ -39,8 +39,6 @@ SCENES = {
     "no_ecu": "No ECU: dashes only",
     "info_no_ecu": "Info page: no ECU",
     "info_connected": "Info page: connected",
-    "update_mode": "Update mode: waiting for a phone",
-    "update_mode_dark": "Dark: update mode",
     "info_connected_dark": "Dark: info page, connected",
     "boost_vacuum_dark": "Dark: boost -18 inHg",
     "boost_positive_dark": "Dark: boost 15 psi",

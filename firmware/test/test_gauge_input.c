@@ -32,13 +32,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 void hal_log_write( const char * text )

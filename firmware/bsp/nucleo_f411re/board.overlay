@@ -1,0 +1,90 @@
+/* NUCLEO-F411RE pin map, on the Arduino header names. Keep device id order
+ * aligned with bsp.h.
+ * ECU USART1: TX D8 (PA9), RX D2 (PA10), through a car-side level shifter.
+ * USART2 stays the console: the on-board ST-LINK carries it over USB.
+ * Display SPI1: SCK D3 (PB3), MOSI D11 (PA7), CS D10 (PB6), DC D9 (PC7) and
+ * RESET D7 (PA8). SCK is not D13, which also drives the green LED.
+ * NEXT is the blue B1 button (PC13). ACTION is a button from D6 (PB10) to
+ * GND. The two buttons need different pin numbers: each number has one
+ * interrupt line, whatever its port. */
+#include <zephyr/dt-bindings/dma/stm32_dma.h>
+
+/* The app in the first 256 KiB, the settings in the last two 128 KiB
+ * sectors. */
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		code_partition: partition@0 {
+			label = "code";
+			reg = <0x00000000 DT_SIZE_K(256)>;
+		};
+
+		storage_partition: partition@40000 {
+			label = "storage";
+			reg = <0x00040000 DT_SIZE_K(256)>;
+		};
+	};
+};
+
+/* Zephyr's board file puts USART1 on PB6/PB7; PB6 is the display's CS here. */
+&usart1 {
+	status = "okay";
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <9600>; /* the HAL sets the real rate */
+};
+
+/* An unconnected RX must idle high, or it reads as a stream of breaks. */
+&usart1_rx_pa10 {
+	bias-pull-up;
+};
+
+&spi1_sck_pb3 {
+	slew-rate = "very-high-speed";
+};
+
+&spi1_mosi_pa7 {
+	slew-rate = "very-high-speed";
+};
+
+&dma2 {
+	status = "okay";
+};
+
+/* SCK and MOSI only: the display driver controls CS itself, and nothing is
+ * read back. DMA2 stream 3 sends and stream 0 receives, both on channel 3. */
+&spi1 {
+	status = "okay";
+	pinctrl-0 = <&spi1_sck_pb3 &spi1_mosi_pa7>;
+	pinctrl-names = "default";
+	dmas = <&dma2 3 3 STM32_DMA_PERIPH_TX STM32_DMA_FIFO_FULL>,
+	       <&dma2 0 3 STM32_DMA_PERIPH_RX STM32_DMA_FIFO_FULL>;
+	dma-names = "tx", "rx";
+};
+
+&iwdg {
+	status = "okay";
+};
+
+/ {
+	chosen {
+		zephyr,code-partition = &code_partition;
+	};
+
+	aliases {
+		watchdog0 = &iwdg;
+	};
+
+	zephyr,user {
+		hal-gpios = <&gpioc 13 GPIO_ACTIVE_LOW>,
+			    <&gpiob 6 GPIO_ACTIVE_HIGH>,
+			    <&gpioc 7 GPIO_ACTIVE_HIGH>,
+			    <&gpioa 8 GPIO_ACTIVE_HIGH>,
+			    <&gpiob 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		hal-uarts = <&usart1>;
+		hal-spis = <&spi1>;
+	};
+};

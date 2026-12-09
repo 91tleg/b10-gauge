@@ -26,7 +26,7 @@ hal_status_t hal_wdt_start( uint32_t timeout_ms )
         {
             /* Pause for breakpoints, but keep running during sleep. */
             status = ( wdt_setup( wdt_dev, WDT_OPT_PAUSE_HALTED_BY_DBG ) == 0 )
-                         ? HAL_OK
+                         ? HAL_STATUS_OK
                          : HAL_ERR_IO;
         }
         else

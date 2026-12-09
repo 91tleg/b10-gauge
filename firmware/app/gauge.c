@@ -9,7 +9,6 @@
 #include "app/gauge_number.h"
 #include "app/gauge_settings.h"
 #include "app/gauge_sweep.h"
-#include "app/gauge_update.h"
 #include "hal/hal_log.h"
 #include "lib/ecu/ecu.h"
 #include "lib/ui/dial.h"
@@ -218,50 +217,30 @@ static void poll_next( uint32_t now )
     switch ( gauge_input_next( now, clear_ui != CLEAR_UI_IDLE, true ) )
     {
         case NEXT_EVENT_TAP:
-            if ( gauge_update_active() )
-            {
-                gauge_update_exit(); /* a tap leaves update mode */
-            }
-            else
-            {
-                /* Moving to another page ends the power-on sweep. */
-                gauge_sweep_cancel();
-                /* A short press browses in RAM only. */
-                next_page();
-            }
+            /* Moving to another page ends the power-on sweep. */
+            gauge_sweep_cancel();
+            /* A short press browses in RAM only. */
+            next_page();
             break;
 
         case NEXT_EVENT_HOLD:
-            if ( !gauge_update_active() )
+            /* All are attempted, so one failure does not stop the others.
+             * Without a profile there is no page worth keeping. */
+            save_notice_ok = gauge_settings_save_theme( theme_idx );
+            if ( profile_known )
             {
-                /* All are attempted, so one failure does not stop the others.
-                 * Without a profile there is no page worth keeping. */
-                save_notice_ok = gauge_settings_save_theme( theme_idx );
-                if ( profile_known )
-                {
-                    save_notice_ok =
-                        gauge_settings_save_page( selected_idx, profile_key )
-                        && save_notice_ok;
-                }
-                save_notice_active = true;
-                save_notice_start  = now;
+                save_notice_ok =
+                    gauge_settings_save_page( selected_idx, profile_key )
+                    && save_notice_ok;
             }
+            save_notice_active = true;
+            save_notice_start  = now;
             break;
 
         case NEXT_EVENT_NONE:
         default:
             break;
     }
-}
-
-/* Which press-tracking step the clear UI is in: the gesture events move
- * it, and the two later steps below are driven by the ECU instead. */
-/* Holding ACTION means something on the trouble-code pages (clear the codes)
- * and on the info page (start update mode), and nothing while update mode is
- * already on. */
-static bool hold_allowed( void )
-{
-    return !gauge_update_active() && ( clear_allowed() || info_shown );
 }
 
 /* After a clear result shows, the button must be seen released before a new
@@ -288,7 +267,7 @@ static void poll_action_gesture( uint32_t now )
             break;
 
         case ACTION_EVENT_HOLD:
-            if ( hold_allowed() )
+            if ( clear_allowed() )
             {
                 clear_ui = CLEAR_UI_HOLDING;
             }
@@ -307,11 +286,11 @@ static void poll_action_gesture( uint32_t now )
             break;
 
         case ACTION_EVENT_CLEAR:
-            if ( info_shown )
+            if ( !clear_allowed() )
             {
-                /* On the info page the hold starts update mode. The rest of
-                 * the press is dropped, so it cannot also be a tap. */
-                gauge_update_start( now );
+                /* The ECU can change the page under a hold (see
+                 * check_identification). Nothing is cleared unless a
+                 * trouble-code page is still the one on show. */
                 clear_ui = CLEAR_UI_IDLE;
                 gauge_input_action_reset();
             }
@@ -428,23 +407,6 @@ static void number_page_poll( void )
     bool has_value = selected_value( &value );
 
     gauge_number_poll( selected_info(), has_value, value, save_notice_text() );
-}
-
-/* What the info page shows under its rows. Holding ACTION there starts
- * update mode, so it says so while the button is held. */
-static const char * current_info_notice( void )
-{
-    const char * text;
-
-    if ( clear_ui == CLEAR_UI_HOLDING )
-    {
-        text = "HOLD TO UPDATE";
-    }
-    else
-    {
-        text = save_notice_text();
-    }
-    return text;
 }
 
 /* What the flags page shows under the flags. */
@@ -612,7 +574,6 @@ static void apply_theme( void )
         dial_table[i].cfg->tick_fg = t->ink;
     }
     gauge_info_set_colors( t->face, t->ink );
-    gauge_update_set_colors( t->face, t->ink );
     gauge_number_set_colors( t->face, t->ink );
     gauge_flags_set_colors( t->face, t->ink );
 }
@@ -627,12 +588,10 @@ static void update_face( uint32_t now_ms )
 
     static bool flags_active;
     static bool info_active;
-    static bool update_active;
     static bool face_drawn; /* a first frame exists: nothing is stale before */
     bool face_idle;
     bool want_flags;
     bool want_info;
-    bool want_update;
     const ecu_param_info_t * sel_info = NULL;
     size_t next_dial                  = NO_DIAL;
 
@@ -643,11 +602,9 @@ static void update_face( uint32_t now_ms )
     /* The flags page shows clear and save status itself. A dial shows no
      * save notice and stays up: swapping it for the number page would reset
      * its needle. */
-    want_update = gauge_update_active();
-    want_info   = info_shown && !want_update;
-    want_flags  = !want_info && !want_update && gauge_flags_handles( sel_info );
-    face_idle =
-        !want_update && !want_info && ( sel_info != NULL ) && !want_flags;
+    want_info  = info_shown;
+    want_flags = !want_info && gauge_flags_handles( sel_info );
+    face_idle  = !want_info && ( sel_info != NULL ) && !want_flags;
     if ( face_idle )
     {
         for ( size_t i = 0; ( next_dial == NO_DIAL ) && ( i < DIAL_COUNT );
@@ -662,15 +619,13 @@ static void update_face( uint32_t now_ms )
 
     /* A page that is not a dial came first: no sweep. A blank face while the
      * ECU has no pages yet does not count, so the sweep waits for the dial. */
-    if ( want_update || want_info || want_flags
-         || ( face_idle && ( next_dial == NO_DIAL ) ) )
+    if ( want_info || want_flags || ( face_idle && ( next_dial == NO_DIAL ) ) )
     {
         gauge_sweep_cancel();
     }
 
     if ( ( next_dial != active_dial ) || ( want_flags != flags_active )
-         || ( want_info != info_active ) || ( want_update != update_active )
-         || redraw_face || !face_drawn )
+         || ( want_info != info_active ) || redraw_face || !face_drawn )
     {
         if ( next_dial != NO_DIAL )
         {
@@ -686,13 +641,9 @@ static void update_face( uint32_t now_ms )
                 &dial_widgets[next_dial], dial_table[next_dial].cfg, now_ms
             );
         }
-        else if ( want_update )
-        {
-            gauge_update_open( themes[theme_idx].face, now_ms );
-        }
         else if ( want_info )
         {
-            gauge_info_open( themes[theme_idx].face, current_info_notice() );
+            gauge_info_open( themes[theme_idx].face, save_notice_text() );
         }
         else if ( want_flags )
         {
@@ -704,12 +655,11 @@ static void update_face( uint32_t now_ms )
         {
             number_page_open();
         }
-        active_dial   = next_dial;
-        flags_active  = want_flags;
-        info_active   = want_info;
-        update_active = want_update;
-        redraw_face   = false;
-        face_drawn    = true;
+        active_dial  = next_dial;
+        flags_active = want_flags;
+        info_active  = want_info;
+        redraw_face  = false;
+        face_drawn   = true;
     }
 
     if ( active_dial != NO_DIAL )
@@ -742,13 +692,9 @@ static void update_face( uint32_t now_ms )
         }
         dial_poll( &dial_widgets[active_dial], now_ms, has_value, dial_value );
     }
-    else if ( update_active )
-    {
-        gauge_update_poll( now_ms );
-    }
     else if ( info_active )
     {
-        gauge_info_poll( current_info_notice() );
+        gauge_info_poll( save_notice_text() );
     }
     else if ( flags_active )
     {
@@ -773,7 +719,7 @@ hal_status_t gauge_init(
     ( void )gauge_settings_load_theme( THEME_COUNT, &theme_idx );
     apply_theme();
     assume_remembered_profile();
-    if ( status == HAL_OK )
+    if ( status == HAL_STATUS_OK )
     {
         /* Draw the saved page itself, not a stand-in for it. The panel was
          * left off by display_init, so it lights up already showing it. */

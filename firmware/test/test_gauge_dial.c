@@ -1,9 +1,6 @@
 /* Check switching between the boost/voltage dials and the digital screen. */
 #include <string.h>
 
-#include "hal/hal_random.h"
-#include "hal/hal_dfu.h"
-#include "hal/hal_ble.h"
 #include "app/fw_info.h"
 #include "lib/ui/dial.h"
 #include "lib/ecu/ecu.h"
@@ -216,49 +213,6 @@ ecu_link_t ecu_link( void )
 /* The page that shows the firmware version needs one. */
 const fw_info_t fw_info = { "9.9.9-test" };
 
-/* Bluetooth, the random source and the restart that ends update mode. */
-static unsigned ble_opens;
-static uint32_t ble_opened_passkey;
-static hal_status_t ble_open_result = HAL_OK;
-static hal_ble_evt_t ble_events[4];
-static size_t ble_event_count;
-static uint32_t random_value = 123456u;
-static unsigned reboots;
-
-hal_status_t hal_ble_open( const hal_ble_cfg_t * cfg )
-{
-    ble_opens++;
-    ble_opened_passkey = cfg->passkey;
-    return ble_open_result;
-}
-
-hal_ble_evt_t hal_ble_poll_event( void )
-{
-    hal_ble_evt_t evt = HAL_BLE_EVT_NONE;
-
-    if ( ble_event_count > 0u )
-    {
-        evt = ble_events[0];
-        for ( size_t i = 1; i < ble_event_count; i++ )
-        {
-            ble_events[i - 1u] = ble_events[i];
-        }
-        ble_event_count--;
-    }
-    return evt;
-}
-
-hal_status_t hal_random_u32( uint32_t * out )
-{
-    *out = random_value;
-    return HAL_OK;
-}
-
-void hal_dfu_reboot( void )
-{
-    reboots++;
-}
-
 /* 0 until the ECU has identified itself, as the real one reports. */
 static uint32_t fake_rom_id;
 static uint16_t assumed_with = 0xFFFFu; /* the key the gauge assumed */
@@ -303,7 +257,7 @@ hal_status_t hal_nvm_save(
     ( void )key;
     ( void )data;
     ( void )len;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* A gauge that has run before: every stored value reads as 0, so the first
@@ -323,7 +277,7 @@ hal_status_t hal_nvm_load(
         data, &zero, ( max < sizeof( zero ) ) ? max : sizeof( zero )
     );
     *len = sizeof( zero );
-    return ( max >= sizeof( zero ) ) ? HAL_OK : HAL_ERR_INVALID;
+    return ( max >= sizeof( zero ) ) ? HAL_STATUS_OK : HAL_ERR_INVALID;
 }
 
 hal_status_t hal_gpio_open(
@@ -333,13 +287,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 typedef struct
@@ -373,12 +327,12 @@ bool hal_gpio_take_edge(
 hal_status_t display_init( const display_pins_t * pins )
 {
     ( void )pins;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t display_on( void )
 {
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 static unsigned text_init_count;

@@ -6,9 +6,6 @@
 
 #include "app/fw_info.h"
 #include "app/gauge.h"
-#include "hal/hal_ble.h"
-#include "hal/hal_dfu.h"
-#include "hal/hal_random.h"
 #include "hal/hal_gpio.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
@@ -133,49 +130,6 @@ ecu_link_t ecu_link( void )
 /* The page that shows the firmware version needs one. */
 const fw_info_t fw_info = { "9.9.9-test" };
 
-/* Bluetooth, the random source and the restart that ends update mode. */
-static unsigned ble_opens;
-static uint32_t ble_opened_passkey;
-static hal_status_t ble_open_result = HAL_OK;
-static hal_ble_evt_t ble_events[4];
-static size_t ble_event_count;
-static uint32_t random_value = 123456u;
-static unsigned reboots;
-
-hal_status_t hal_ble_open( const hal_ble_cfg_t * cfg )
-{
-    ble_opens++;
-    ble_opened_passkey = cfg->passkey;
-    return ble_open_result;
-}
-
-hal_ble_evt_t hal_ble_poll_event( void )
-{
-    hal_ble_evt_t evt = HAL_BLE_EVT_NONE;
-
-    if ( ble_event_count > 0u )
-    {
-        evt = ble_events[0];
-        for ( size_t i = 1; i < ble_event_count; i++ )
-        {
-            ble_events[i - 1u] = ble_events[i];
-        }
-        ble_event_count--;
-    }
-    return evt;
-}
-
-hal_status_t hal_random_u32( uint32_t * out )
-{
-    *out = random_value;
-    return HAL_OK;
-}
-
-void hal_dfu_reboot( void )
-{
-    reboots++;
-}
-
 /* 0 until the ECU has identified itself, as the real one reports. */
 static uint32_t fake_rom_id;
 static uint16_t assumed_with = 0xFFFFu; /* the key the gauge assumed */
@@ -227,7 +181,7 @@ hal_status_t hal_nvm_save(
         theme_saves++;
         ( void )memcpy( &saved_theme_value, data, len );
     }
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* A gauge that has run before: every stored value reads as 0, so the first
@@ -247,7 +201,7 @@ hal_status_t hal_nvm_load(
         data, &zero, ( max < sizeof( zero ) ) ? max : sizeof( zero )
     );
     *len = sizeof( zero );
-    return ( max >= sizeof( zero ) ) ? HAL_OK : HAL_ERR_INVALID;
+    return ( max >= sizeof( zero ) ) ? HAL_STATUS_OK : HAL_ERR_INVALID;
 }
 
 hal_status_t hal_gpio_open(
@@ -257,13 +211,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 static uint32_t now;
@@ -296,7 +250,7 @@ bool hal_gpio_take_edge(
 hal_status_t display_init( const display_pins_t * pins )
 {
     ( void )pins;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* Whether the first frame was already drawn when the panel was turned on. */
@@ -308,7 +262,7 @@ hal_status_t display_on( void )
 {
     frame_was_ready_at_display_on = ( frames_drawn > 0u );
     frames_at_display_on          = frames_drawn;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* The page currently on screen: the last widget set text_init was given. */
@@ -656,47 +610,22 @@ static void test_hold_on_a_switch_page_does_nothing( void )
     CHECK( strcmp( row( 1 ), "FW      9.9.9-test" ) == 0 );
     CHECK( strcmp( row( 2 ), "ECU ID  --.--.--" ) == 0 );
     CHECK( strcmp( row( 3 ), "ECU     NO LINK" ) == 0 );
-    CHECK_EQ( ble_opens, 0u ); /* Bluetooth stays off until asked */
 
-    /* Holding ACTION here does not clear anything: it starts update mode,
-     * with a prompt while the button is held. */
+    /* Holding ACTION here does nothing: no prompt, no clear, and releasing
+     * the press is not a theme tap. */
+    face_before = page[1].bg;
     press_action( true );
     tick( 1 );
     tick( 35 );
     tick( 500 ); /* past the tap window */
-    CHECK( strcmp( row( 4 ), "HOLD TO UPDATE" ) == 0 );
-    CHECK_EQ( ble_opens, 0u );
-    tick( 2000 ); /* the 2 s hold is done */
+    CHECK( strcmp( row( 4 ), "" ) == 0 );
+    tick( 2000 ); /* past where a clear would start */
     CHECK_EQ( clear_starts, starts_before );
-    CHECK_EQ( ble_opens, 1u );
-    CHECK_EQ( ble_opened_passkey, 123456u ); /* the fake random value */
-    CHECK( strcmp( row( 0 ), "UPDATE MODE" ) == 0 );
-    CHECK( strcmp( row( 1 ), "PASSKEY   123456" ) == 0 );
-
-    /* The rest of that press is dropped: releasing it is not a theme tap. */
-    face_before = page[1].bg;
+    CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
     press_action( false );
     tick( 1 );
     tick( 35 );
     CHECK_EQ( page[1].bg, face_before );
-    CHECK( strcmp( row( 0 ), "UPDATE MODE" ) == 0 );
-
-    /* Holding ACTION again while update mode is on does nothing more. */
-    press_action( true );
-    tick( 1 );
-    tick( 35 );
-    tick( 2600 );
-    CHECK_EQ( ble_opens, 1u );
-    press_action( false );
-    tick( 1 );
-    tick( 35 );
-
-    /* A NEXT tap leaves update mode by restarting. The fake restart returns,
-     * so the info page shows again. */
-    CHECK_EQ( reboots, 0u );
-    tap_next();
-    CHECK_EQ( reboots, 1u );
-    CHECK( strcmp( row( 0 ), "INFO" ) == 0 );
 
     /* Round to the first page for the tests after this one. */
     tap_next();

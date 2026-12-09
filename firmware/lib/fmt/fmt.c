@@ -141,24 +141,3 @@ size_t fmt_value(
     put_value( &o, info, value );
     return finish( &o );
 }
-
-size_t fmt_log_line(
-    char * buf,
-    size_t max,
-    uint32_t now_ms,
-    const ecu_param_info_t * info,
-    int32_t value
-)
-{
-    out_t o = { buf, max, 0, true };
-
-    put_number( &o, now_ms, 0 );
-    put( &o, ',' );
-    put_str( &o, info->name );
-    put( &o, ',' );
-    put_value( &o, info, value );
-    put( &o, ',' );
-    put_str( &o, ecu_unit( info, value ) );
-    put( &o, '\n' );
-    return finish( &o );
-}

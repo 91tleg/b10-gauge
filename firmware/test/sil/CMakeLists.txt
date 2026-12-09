@@ -4,16 +4,16 @@
 set(SIL_APP_SOURCES
   ../../app/ecu_io.c ../../app/gauge.c ../../app/gauge_flags.c
   ../../app/gauge_info.c ../../app/gauge_input.c ../../app/gauge_number.c
-  ../../app/gauge_update.c ../../app/gauge_settings.c ../../app/gauge_sweep.c)
+  ../../app/gauge_settings.c ../../app/gauge_sweep.c)
 
-foreach(t boot pages clear update sweep persist buttons stale firstrun)
+foreach(t boot pages clear sweep persist buttons stale firstrun)
   add_executable(test_sil_${t} test_sil_${t}.c ${SIL_APP_SOURCES})
   target_include_directories(test_sil_${t} PRIVATE ../../app ../../hal
                              ../../lib/display ../../lib/ui)
   target_link_libraries(test_sil_${t} PRIVATE ssm1 fmt textfit)
 endforeach()
 
-foreach(t boot pages clear update buttons stale)
+foreach(t boot pages clear buttons stale)
   add_test(NAME sil_${t} COMMAND test_sil_${t})
   set_tests_properties(sil_${t} PROPERTIES LABELS sil)
 endforeach()
@@ -31,9 +31,12 @@ add_test(NAME sil_firstrun_profileonly COMMAND test_sil_firstrun profileonly)
 add_test(NAME sil_firstrun_unknown COMMAND test_sil_firstrun unknown)
 add_test(NAME sil_firstrun_unknownfirst COMMAND test_sil_firstrun unknownfirst)
 add_test(NAME sil_firstrun_same COMMAND test_sil_firstrun same)
+add_test(NAME sil_firstrun_holdinfo COMMAND test_sil_firstrun holdinfo)
+add_test(NAME sil_firstrun_holddial COMMAND test_sil_firstrun holddial)
 set_tests_properties(
   sil_firstrun_fresh sil_firstrun_different sil_firstrun_profileonly
   sil_firstrun_unknown sil_firstrun_unknownfirst sil_firstrun_same
+  sil_firstrun_holdinfo sil_firstrun_holddial
   PROPERTIES LABELS sil)
 
 # The sweep's state lasts for the whole run, like a power-up, so its two cases
@@ -64,7 +67,5 @@ target_link_libraries(test_sil_main PRIVATE ssm1 fmt textfit)
 add_test(NAME sil_main COMMAND test_sil_main)
 add_test(NAME sil_main_nodisplay COMMAND test_sil_main nodisplay)
 add_test(NAME sil_main_nouart COMMAND test_sil_main nouart)
-add_test(NAME sil_main_retry COMMAND test_sil_main retry)
-add_test(NAME sil_main_nobootloader COMMAND test_sil_main nobootloader)
-set_tests_properties(sil_main sil_main_nodisplay sil_main_nouart sil_main_retry
-                     sil_main_nobootloader PROPERTIES LABELS sil)
+set_tests_properties(sil_main sil_main_nodisplay sil_main_nouart
+                     PROPERTIES LABELS sil)

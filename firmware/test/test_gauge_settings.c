@@ -50,7 +50,7 @@ hal_status_t hal_nvm_save(
         s->present = true;
         writes++;
     }
-    return ( ( s != NULL ) && !fail_writes ) ? HAL_OK : HAL_ERR_IO;
+    return ( ( s != NULL ) && !fail_writes ) ? HAL_STATUS_OK : HAL_ERR_IO;
 }
 
 hal_status_t hal_nvm_load(
@@ -67,7 +67,7 @@ hal_status_t hal_nvm_load(
     {
         ( void )memcpy( data, &s->value, sizeof( s->value ) );
         *len   = sizeof( s->value );
-        status = HAL_OK;
+        status = HAL_STATUS_OK;
     }
     return status;
 }

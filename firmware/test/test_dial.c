@@ -34,7 +34,7 @@ hal_status_t display_blit(
     last_blit_h = h;
     blit_calls++;
     blit_rows += h;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t display_clear( uint16_t color_rgb565 )
@@ -47,7 +47,7 @@ hal_status_t display_clear( uint16_t color_rgb565 )
         }
     }
     clear_calls++;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 /* True if any pixel in [y0, y1) x [x0, x1) currently shows color. */

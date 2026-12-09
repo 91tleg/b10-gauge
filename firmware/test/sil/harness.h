@@ -15,12 +15,9 @@
 #include "app/ecu_io.h"
 #include "app/fw_info.h"
 #include "app/gauge.h"
-#include "hal/hal_ble.h"
-#include "hal/hal_dfu.h"
 #include "hal/hal_gpio.h"
 #include "hal/hal_log.h"
 #include "hal/hal_nvm.h"
-#include "hal/hal_random.h"
 #include "hal/hal_uart.h"
 #include "lib/display/display.h"
 #include "lib/ecu/ecu.h"
@@ -113,7 +110,7 @@ static inline void trace( const char * what )
     }
 }
 
-static hal_status_t uart_open_result = HAL_OK;
+static hal_status_t uart_open_result = HAL_STATUS_OK;
 
 hal_status_t hal_uart_open(
     hal_uart_id_t id,
@@ -283,13 +280,13 @@ hal_status_t hal_gpio_open(
 {
     ( void )id;
     ( void )mode;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 hal_status_t hal_gpio_watch( hal_gpio_id_t id )
 {
     ( void )id;
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 bool hal_gpio_take_edge(
@@ -370,13 +367,13 @@ static inline bool nvm_read_file( nvm_item_t * items )
 
 hal_status_t hal_nvm_init( void )
 {
-    hal_status_t status = HAL_OK;
+    hal_status_t status = HAL_STATUS_OK;
 
     trace( "nvm init" );
     if ( nvm_load_file )
     {
         nvm_file_loaded = nvm_read_file( nvm_items );
-        status          = nvm_file_loaded ? HAL_OK : HAL_ERR_IO;
+        status          = nvm_file_loaded ? HAL_STATUS_OK : HAL_ERR_IO;
     }
     return status;
 }
@@ -408,7 +405,7 @@ hal_status_t hal_nvm_save(
 )
 {
     nvm_item_t * slot   = NULL;
-    hal_status_t status = HAL_OK;
+    hal_status_t status = HAL_STATUS_OK;
 
     for ( size_t i = 0; ( slot == NULL ) && ( i < 6u ); i++ )
     {
@@ -431,7 +428,7 @@ hal_status_t hal_nvm_save(
         ( void )memcpy( slot->data, data, len );
         slot->len  = len;
         slot->used = true;
-        status     = nvm_flush() ? HAL_OK : HAL_ERR_IO;
+        status     = nvm_flush() ? HAL_STATUS_OK : HAL_ERR_IO;
     }
     return status;
 }
@@ -453,7 +450,7 @@ hal_status_t hal_nvm_load(
 
             ( void )memcpy( data, nvm_items[i].data, n );
             *len   = nvm_items[i].len;
-            status = HAL_OK;
+            status = HAL_STATUS_OK;
         }
     }
     return status;
@@ -487,66 +484,9 @@ static inline bool logged( const char * text )
     return found;
 }
 
-/* Bluetooth, the random source and the restart, all under the test's
- * control: what update mode asked for, and what it is told in return. */
-static unsigned ble_opens;
-static hal_status_t ble_open_result = HAL_OK;
-static uint32_t ble_passkey;
-static char ble_name[32];
-static hal_ble_evt_t ble_events[4];
-static size_t ble_event_count;
-static uint32_t random_value = 1u;
-static bool random_ok        = true;
-static unsigned reboots;
-
-hal_status_t hal_ble_open( const hal_ble_cfg_t * cfg )
-{
-    ble_opens++;
-    ble_passkey = cfg->passkey;
-    ( void )strncpy( ble_name, cfg->name, sizeof( ble_name ) - 1u );
-    return ble_open_result;
-}
-
-hal_ble_evt_t hal_ble_poll_event( void )
-{
-    hal_ble_evt_t evt = HAL_BLE_EVT_NONE;
-
-    if ( ble_event_count > 0u )
-    {
-        evt = ble_events[0];
-        for ( size_t i = 1u; i < ble_event_count; i++ )
-        {
-            ble_events[i - 1u] = ble_events[i];
-        }
-        ble_event_count--;
-    }
-    return evt;
-}
-
-/* A phone connecting or leaving, for the next poll to find. */
-static inline void ble_send( hal_ble_evt_t evt )
-{
-    ble_events[ble_event_count] = evt;
-    ble_event_count++;
-}
-
-hal_status_t hal_random_u32( uint32_t * out )
-{
-    if ( random_ok )
-    {
-        *out = random_value;
-    }
-    return random_ok ? HAL_OK : HAL_ERR_IO;
-}
-
-void hal_dfu_reboot( void )
-{
-    reboots++;
-}
-
 static unsigned frames_drawn;
 
-static hal_status_t display_init_result = HAL_OK;
+static hal_status_t display_init_result = HAL_STATUS_OK;
 
 hal_status_t display_init( const display_pins_t * pins )
 {
@@ -578,7 +518,7 @@ hal_status_t display_on( void )
     on_was_dial = last_init_was_dial;
     on_dial     = dial_cfg;
     ( void )memcpy( on_row0, first_frame[0], sizeof( on_row0 ) );
-    return HAL_OK;
+    return HAL_STATUS_OK;
 }
 
 void text_init(
@@ -718,7 +658,7 @@ static inline void boot_fresh( uint16_t key )
 
     sim_reset( key );
     ( void )hal_nvm_init();
-    CHECK_EQ( ecu_io_init( 0u ), HAL_OK );
+    CHECK_EQ( ecu_io_init( 0u ), HAL_STATUS_OK );
     ( void )gauge_init( &pins, NEXT_ID, ACTION_ID );
 }
 

@@ -28,7 +28,7 @@ static bool load_index(
 {
     uint32_t v;
     size_t len;
-    bool ok = ( hal_nvm_load( key, &v, sizeof( v ), &len ) == HAL_OK )
+    bool ok = ( hal_nvm_load( key, &v, sizeof( v ), &len ) == HAL_STATUS_OK )
               && ( len == sizeof( v ) ) && ( ( size_t )v < count );
 
     if ( ok )
@@ -51,7 +51,7 @@ static bool save_index(
     {
         uint32_t v = ( uint32_t )value;
 
-        ok = ( hal_nvm_save( key, &v, sizeof( v ) ) == HAL_OK );
+        ok = ( hal_nvm_save( key, &v, sizeof( v ) ) == HAL_STATUS_OK );
         if ( ok )
         {
             *stored = value;

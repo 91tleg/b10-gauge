@@ -62,7 +62,7 @@ hal_status_t hal_spi_open(
                 .operation = mode_to_operation( cfg->mode ),
                 .slave     = 0u,
             };
-            status = HAL_OK;
+            status = HAL_STATUS_OK;
         }
     }
     return status;
@@ -93,7 +93,7 @@ hal_status_t hal_spi_transfer(
             ( rx != NULL ) ? &rx_set : NULL
         );
 
-        status = ( rc == 0 ) ? HAL_OK : HAL_ERR_IO;
+        status = ( rc == 0 ) ? HAL_STATUS_OK : HAL_ERR_IO;
     }
     return status;
 }

@@ -25,7 +25,7 @@ hal_status_t hal_nvm_init( void )
     hal_status_t status = HAL_ERR_UNSUPPORTED;
 
 #if defined( CONFIG_SETTINGS )
-    status = ( settings_subsys_init() == 0 ) ? HAL_OK : HAL_ERR_IO;
+    status = ( settings_subsys_init() == 0 ) ? HAL_STATUS_OK : HAL_ERR_IO;
 #endif
     return status;
 }
@@ -41,8 +41,8 @@ hal_status_t hal_nvm_save(
     if ( valid_key( key ) && ( data != NULL ) && ( len > 0u ) )
     {
 #if defined( CONFIG_SETTINGS )
-        status =
-            ( settings_save_one( key, data, len ) == 0 ) ? HAL_OK : HAL_ERR_IO;
+        status = ( settings_save_one( key, data, len ) == 0 ) ? HAL_STATUS_OK
+                                                              : HAL_ERR_IO;
 #else
         status = HAL_ERR_UNSUPPORTED;
 #endif
@@ -68,7 +68,7 @@ hal_status_t hal_nvm_load(
         if ( n >= 0 )
         {
             *len   = ( size_t )n;
-            status = HAL_OK;
+            status = HAL_STATUS_OK;
         }
         else
         {

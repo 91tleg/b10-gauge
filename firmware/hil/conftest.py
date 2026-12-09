@@ -5,10 +5,6 @@ Env vars:
                        USB cable already used to flash/debug it (UART0;
                        see firmware/bsp/*/board.overlay). Required by any
                        test using the `dut` fixture.
-  HIL_BLE_CONNSTRING   mcumgr connstring for the DUT, e.g.
-                       "peer_name=Maxtek Datum" (the default; matches
-                       BLE_NAME in firmware/app/main.c). Override if you
-                       are running more than one unit on the bench.
   HIL_ACTUATOR_PORT    Serial device for the button-actuator fixture
                        (firmware/hil/fixture/button_actuator.ino). Required
                        by any test using the `button` fixture.
@@ -98,11 +94,6 @@ def dut():
     console = DutConsole(port)
     yield console
     console.close()
-
-
-@pytest.fixture
-def ble_connstring():
-    return os.environ.get("HIL_BLE_CONNSTRING", "peer_name=Maxtek Datum")
 
 
 class ButtonActuator:

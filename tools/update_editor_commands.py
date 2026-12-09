@@ -1,10 +1,9 @@
 """Combine local build databases for VS Code C/C++ IntelliSense.
 
-Run after configuring or rebuilding firmware, provisioning, preview, or tests:
+Run after configuring or rebuilding firmware, preview, or tests:
     python3 tools/update_editor_commands.py
 
-The output is ignored because compile commands contain local paths and the
-provisioning build command contains the passkey supplied at build time.
+The output is ignored because compile commands contain local paths.
 """
 
 import json
@@ -15,7 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / ".vscode" / "compile_commands.json"
 DATABASES = (
     ROOT / "firmware" / "build" / "app" / "compile_commands.json",
-    ROOT / "firmware" / "build-provision" / "provision" / "compile_commands.json",
     ROOT / "firmware" / "build-ui-preview" / "compile_commands.json",
     ROOT / "firmware" / "build-test" / "compile_commands.json",
 )

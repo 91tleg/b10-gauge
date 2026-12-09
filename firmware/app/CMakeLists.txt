@@ -1,16 +1,27 @@
 # west build -b nrf52840dk/nrf52840 firmware/app -d firmware/build
-# (sysbuild: builds MCUboot too, see sysbuild.conf)
+# The STM32F411 build needs ST's driver module too (see README.md).
 cmake_minimum_required(VERSION 3.20.0)
 
-if(NOT HAL_CHIP)
+# west's -b picks the chip's HAL folder and the board's pins and settings. The
+# files have to be named before the full find_package(Zephyr) below, and
+# sysbuild makes BOARD readable only once these two modules have loaded.
+find_package(Zephyr REQUIRED COMPONENTS extensions basic_settings
+             HINTS $ENV{ZEPHYR_BASE})
+zephyr_get(BOARD)
+if(BOARD MATCHES "^nrf52840dk")
   set(HAL_CHIP nrf52)
-endif()
-if(NOT BSP_BOARD)
   set(BSP_BOARD nrf52840dk)
+elseif(BOARD MATCHES "^nucleo_f411re")
+  set(HAL_CHIP stm32f4)
+  set(BSP_BOARD nucleo_f411re)
+else()
+  message(FATAL_ERROR "BOARD='${BOARD}' is not nrf52840dk or nucleo_f411re")
 endif()
 
-# Must be named before find_package(Zephyr).
-set(DTC_OVERLAY_FILE ${CMAKE_CURRENT_LIST_DIR}/../bsp/${BSP_BOARD}/board.overlay)
+# board.conf adds what only that board needs to prj.conf.
+set(BSP_DIR ${CMAKE_CURRENT_LIST_DIR}/../bsp/${BSP_BOARD})
+set(DTC_OVERLAY_FILE ${BSP_DIR}/board.overlay)
+set(CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/prj.conf ${BSP_DIR}/board.conf)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(ssmtron)
@@ -46,7 +57,7 @@ add_subdirectory(../lib/display display)
 add_subdirectory(../lib/display/${DISPLAY_DRIVER} ${DISPLAY_DRIVER})
 add_subdirectory(../lib/ui ui)
 
-target_sources(app PRIVATE main.c ecu_io.c ble_log.c fw_info.c gauge.c gauge_flags.c gauge_info.c gauge_input.c gauge_number.c gauge_settings.c gauge_sweep.c gauge_update.c)
+target_sources(app PRIVATE main.c ecu_io.c fw_info.c gauge.c gauge_flags.c gauge_info.c gauge_input.c gauge_number.c gauge_settings.c gauge_sweep.c)
 target_link_libraries(app PRIVATE bsp fmt ${DISPLAY_DRIVER} hal ssm1 textfit ui)
 
 # See firmware/hil/: this file is absent from every normal build, not just

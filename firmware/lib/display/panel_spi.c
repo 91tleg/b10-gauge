@@ -156,25 +156,26 @@ hal_status_t display_init( const display_pins_t * p )
         const hal_spi_cfg_t spi_cfg = { bus_hz( p->spi_hz ), HAL_SPI_MODE0 };
 
         pins = *p;
-        if ( hal_gpio_open( pins.cs, HAL_GPIO_OUTPUT ) != HAL_OK )
+        if ( hal_gpio_open( pins.cs, HAL_GPIO_OUTPUT ) != HAL_STATUS_OK )
         {
             status = HAL_ERR_IO;
         }
-        else if ( hal_gpio_open( pins.dc, HAL_GPIO_OUTPUT ) != HAL_OK )
+        else if ( hal_gpio_open( pins.dc, HAL_GPIO_OUTPUT ) != HAL_STATUS_OK )
         {
             status = HAL_ERR_IO;
         }
-        else if ( hal_gpio_open( pins.reset, HAL_GPIO_OUTPUT ) != HAL_OK )
+        else if ( hal_gpio_open( pins.reset, HAL_GPIO_OUTPUT )
+                  != HAL_STATUS_OK )
         {
             status = HAL_ERR_IO;
         }
         else if ( pins.has_backlight
                   && ( hal_gpio_open( pins.backlight, HAL_GPIO_OUTPUT )
-                       != HAL_OK ) )
+                       != HAL_STATUS_OK ) )
         {
             status = HAL_ERR_IO;
         }
-        else if ( hal_spi_open( pins.spi, &spi_cfg ) != HAL_OK )
+        else if ( hal_spi_open( pins.spi, &spi_cfg ) != HAL_STATUS_OK )
         {
             status = HAL_ERR_IO;
         }
@@ -190,7 +191,7 @@ hal_status_t display_init( const display_pins_t * p )
                 hal_gpio_write( pins.backlight, false );
             }
             ready  = true;
-            status = HAL_OK;
+            status = HAL_STATUS_OK;
         }
     }
     return status;
@@ -271,7 +272,7 @@ hal_status_t display_blit(
         );
         send_pixels( pixels, ( size_t )w * ( size_t )h );
         end_window();
-        status = HAL_OK;
+        status = HAL_STATUS_OK;
     }
     return status;
 }
@@ -288,7 +289,7 @@ hal_status_t display_on( void )
         {
             hal_gpio_write( pins.backlight, true );
         }
-        status = HAL_OK;
+        status = HAL_STATUS_OK;
     }
     return status;
 }
@@ -302,7 +303,7 @@ hal_status_t display_clear( uint16_t color_rgb565 )
         begin_window( 0u, 0u, PANEL_MAX_X, PANEL_MAX_Y );
         send_color( color_rgb565, ( size_t )PANEL_W * ( size_t )PANEL_H );
         end_window();
-        status = HAL_OK;
+        status = HAL_STATUS_OK;
     }
     return status;
 }

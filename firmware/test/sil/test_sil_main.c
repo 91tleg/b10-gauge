@@ -15,7 +15,7 @@
 
 int app_main( void ); /* main.c, renamed by the build */
 
-#define RUN_MS ( 12000u ) /* past the 10 s the image is confirmed after */
+#define RUN_MS ( 12000u ) /* long enough for the ECU to identify itself */
 
 static jmp_buf loop_exit;
 static unsigned passes;
@@ -25,7 +25,7 @@ static void ( *script )( uint32_t at_ms );
 static unsigned wdt_starts;
 static uint32_t wdt_timeout;
 static unsigned wdt_feeds;
-static hal_status_t wdt_result = HAL_OK;
+static hal_status_t wdt_result = HAL_STATUS_OK;
 
 hal_status_t hal_wdt_start( uint32_t timeout_ms )
 {
@@ -38,28 +38,6 @@ hal_status_t hal_wdt_start( uint32_t timeout_ms )
 void hal_wdt_feed( void )
 {
     wdt_feeds++;
-}
-
-/* The image confirm. */
-static unsigned confirm_calls;
-static uint32_t confirm_first_ms;
-static unsigned confirm_failures; /* calls that fail before one succeeds */
-static hal_status_t confirm_result = HAL_OK;
-
-hal_status_t hal_dfu_confirm( void )
-{
-    hal_status_t status = confirm_result;
-
-    if ( confirm_calls == 0u )
-    {
-        confirm_first_ms = now;
-    }
-    if ( ( confirm_calls < confirm_failures ) && ( status == HAL_OK ) )
-    {
-        status = HAL_ERR_IO;
-    }
-    confirm_calls++;
-    return status;
 }
 
 /* Time: the loop's sleep is one millisecond, so this is the loop's clock. */
@@ -130,29 +108,23 @@ static void test_a_normal_start( void )
     CHECK_EQ( on_frames, 1u );
 
     /* The loop runs: the watchdog is fed on every pass, the ECU is polled
-     * and identifies, and the image is confirmed once, no sooner than 10 s. */
+     * and identifies. */
     CHECK( passes >= ( RUN_MS - 100u ) );
     CHECK( wdt_feeds >= passes );
     CHECK( tx_count > 0u );
     CHECK_EQ( ecu_id(), 0x013671u );
-    CHECK_EQ( confirm_calls, 1u );
-    CHECK( confirm_first_ms >= 10000u );
-    CHECK( confirm_first_ms <= 10010u );
 }
 
-static void test_no_display_means_no_confirm( void )
+static void test_no_display_leaves_the_gauge_running( void )
 {
     display_init_result = HAL_ERR_IO;
     run_main();
 
     CHECK( logged( "display not ready" ) );
     CHECK_EQ( trace_at( "display on" ), trace_count ); /* never turned on */
-    /* The unit still runs and talks to the ECU, but a unit that cannot show
-     * anything is not a good image: it is left for the bootloader to
-     * revert. */
+    /* The unit still runs and talks to the ECU. */
     CHECK_EQ( ecu_id(), 0x013671u );
     CHECK( wdt_feeds >= passes );
-    CHECK_EQ( confirm_calls, 0u );
 }
 
 /* A press and release of NEXT at 1 s, to see whether the gauge still runs. */
@@ -182,21 +154,6 @@ static void test_an_ecu_uart_that_will_not_open_leaves_the_gauge_running( void )
     CHECK( on_frames >= 1u );     /* the first frame was drawn */
     CHECK( frames_before >= 2u ); /* and the tap changed the page */
     CHECK( wdt_feeds >= passes );
-    CHECK_EQ( confirm_calls, 1u ); /* a car that is off is not a bad image */
-}
-
-static void test_a_confirm_that_fails_is_tried_again( void )
-{
-    confirm_failures = 3u;
-    run_main();
-    CHECK_EQ( confirm_calls, 4u ); /* three failures, then it took */
-}
-
-static void test_no_bootloader_means_nothing_to_confirm( void )
-{
-    confirm_result = HAL_ERR_UNSUPPORTED;
-    run_main();
-    CHECK_EQ( confirm_calls, 1u ); /* not asked again */
 }
 
 int main(
@@ -208,19 +165,11 @@ int main(
 
     if ( strcmp( which, "nodisplay" ) == 0 )
     {
-        test_no_display_means_no_confirm();
+        test_no_display_leaves_the_gauge_running();
     }
     else if ( strcmp( which, "nouart" ) == 0 )
     {
         test_an_ecu_uart_that_will_not_open_leaves_the_gauge_running();
-    }
-    else if ( strcmp( which, "retry" ) == 0 )
-    {
-        test_a_confirm_that_fails_is_tried_again();
-    }
-    else if ( strcmp( which, "nobootloader" ) == 0 )
-    {
-        test_no_bootloader_means_nothing_to_confirm();
     }
     else
     {

@@ -10,13 +10,13 @@ static void test_the_backlight_is_off_until_display_on( void )
 {
     const display_pins_t pins = pins_with( true );
 
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK_EQ( backlight_opens, 1u );
     /* Off after init: written low, not left to whatever the pin held. */
     CHECK( backlight_writes >= 1u );
     CHECK( !backlight_level );
 
-    CHECK_EQ( display_on(), HAL_OK );
+    CHECK_EQ( display_on(), HAL_STATUS_OK );
     CHECK( backlight_level ); /* now it is lit */
 }
 
@@ -26,8 +26,8 @@ static void test_a_board_without_a_backlight_line_leaves_it_alone( void )
     unsigned opens_before     = backlight_opens;
     unsigned writes_before    = backlight_writes;
 
-    CHECK_EQ( display_init( &pins ), HAL_OK );
-    CHECK_EQ( display_on(), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
+    CHECK_EQ( display_on(), HAL_STATUS_OK );
     CHECK_EQ( backlight_opens, opens_before );
     CHECK_EQ( backlight_writes, writes_before );
 }
@@ -40,7 +40,7 @@ static void test_init_unlocks_the_extended_registers_first( void )
     const display_pins_t pins = pins_with( false );
 
     cmd_count = 0u;
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK( cmd_count > 4u );
     CHECK_EQ( cmd_log[0], 0x01u ); /* software reset */
     CHECK_EQ( cmd_log[1], 0xFEu );
@@ -55,9 +55,9 @@ static void test_a_blit_holds_chip_select_and_sends_big_endian_pixels( void )
     const display_pins_t pins   = pins_with( false );
     static const uint16_t px[6] = { 0x1234u, 0xABCDu, 0, 0, 0, 0x00FFu };
 
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     forget_wire();
-    CHECK_EQ( display_blit( 10u, 20u, 3u, 2u, px ), HAL_OK );
+    CHECK_EQ( display_blit( 10u, 20u, 3u, 2u, px ), HAL_STATUS_OK );
     CHECK_EQ( cs_selects, 1u );
     CHECK_EQ( xfer_count, 6u ); /* 3 commands, 2 address pairs, the pixels */
     CHECK( !xfers[0].data );
@@ -88,9 +88,9 @@ static void test_clearing_sends_every_pixel_in_a_few_long_transfers( void )
     size_t bytes              = 0u;
     size_t longest            = 0u;
 
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     forget_wire();
-    CHECK_EQ( display_clear( 0xF800u ), HAL_OK );
+    CHECK_EQ( display_clear( 0xF800u ), HAL_STATUS_OK );
     CHECK_EQ( cs_selects, 1u );
     for ( unsigned i = 5u; i < xfer_count; i++ )
     {
@@ -110,10 +110,10 @@ static void test_the_bus_clock_comes_from_the_board( void )
 {
     display_pins_t pins = pins_with( false );
 
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK_EQ( opened_hz, 8000000u );
     pins.spi_hz = 16000000u;
-    CHECK_EQ( display_init( &pins ), HAL_OK );
+    CHECK_EQ( display_init( &pins ), HAL_STATUS_OK );
     CHECK_EQ( opened_hz, 16000000u );
 }
 
