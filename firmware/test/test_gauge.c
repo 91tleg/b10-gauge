@@ -309,6 +309,7 @@ static void tap( void )
     release();
 }
 
+/* REQ INP-004 */
 static void test_brief_press_below_debounce_does_nothing( void )
 {
     push( true );
@@ -318,6 +319,7 @@ static void test_brief_press_below_debounce_does_nothing( void )
     CHECK( !clear_started );
 }
 
+/* REQ CLR-003 */
 static void test_release_before_threshold_cancels( void )
 {
     push( true );
@@ -330,6 +332,7 @@ static void test_release_before_threshold_cancels( void )
     CHECK( !clear_started );
 }
 
+/* REQ CLR-001 */
 /* Page 2 holds trouble codes: a long push clears there and saves nothing. */
 static void test_hold_past_threshold_triggers_clear( void )
 {
@@ -381,6 +384,7 @@ static void test_restores_saved_selection_on_first_poll( void )
     CHECK_EQ( last_selected_idx, 2 );
 }
 
+/* REQ INP-001 */
 /* The pages are 0, 1, 2 and then the info page, which selects nothing. This
  * starts on page 2 and ends on page 0. */
 static void test_turning_goes_round_the_pages_both_ways( void )
@@ -427,6 +431,7 @@ static void test_part_of_a_click_does_not_move( void )
     CHECK_EQ( selects, 0u );
 }
 
+/* REQ SAV-001 */
 /* On page 0. A long push saves at 2 s, not before, and does not move. */
 static void test_a_long_push_saves_the_page_and_theme( void )
 {
@@ -456,6 +461,7 @@ static void test_a_long_push_saves_the_page_and_theme( void )
     release();
 }
 
+/* REQ INP-003 */
 static void test_a_release_before_two_seconds_saves_nothing( void )
 {
     turn( 1 ); /* page 1, not the stored one */
@@ -469,6 +475,7 @@ static void test_a_release_before_two_seconds_saves_nothing( void )
     CHECK_EQ( page_writes, 0u );
 }
 
+/* REQ INP-005 */
 /* A turn while the knob is pushed is dropped, not kept for later, and the
  * long push still acts on the page it began on. */
 static void test_turns_while_pushed_are_dropped( void )
@@ -509,6 +516,7 @@ static void test_the_info_page_saves_the_theme_alone( void )
     release();
 }
 
+/* REQ SAV-003 */
 /* The profile assumed at power-on came from the saved key (the fake store
  * returns 2 for every key). A different ECU answering during a long push
  * replaces the pages and goes back to the first. The push began on a page

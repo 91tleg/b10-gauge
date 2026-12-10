@@ -8,6 +8,7 @@
 #define SAVED_KEY  ( 0x3170u )
 #define SAVED_PAGE ( 14u )
 
+/* REQ SAV-001 */
 /* "save" boots against another ECU, goes to a page of its own and saves it
  * with a long push. */
 static void scenario_save( void )
@@ -68,6 +69,7 @@ static void scenario_save( void )
     CHECK( found_profile );
 }
 
+/* REQ SAV-002 */
 /* "restore" starts again from the file: that page is drawn first, before the
  * ECU has sent a byte, and it stays when the same ECU answers. */
 static void scenario_restore( void )

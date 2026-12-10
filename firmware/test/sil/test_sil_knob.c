@@ -45,6 +45,7 @@ static uint32_t stored( const char * key )
     return value;
 }
 
+/* REQ INP-001 */
 /* One click moves one page, either way, and a click whose contacts chatter
  * still moves exactly one. */
 static void test_each_click_moves_one_page( void )
@@ -80,6 +81,7 @@ static bool popup_says( const char * text )
     return ( popup_text != NULL ) && ( strcmp( popup_text, text ) == 0 );
 }
 
+/* REQ INP-003 SAV-001 */
 /* A long push saves the page and theme, pops up SAVED for three seconds over
  * the page, and does not also change the theme. It fires once however long it
  * lasts. */
@@ -140,6 +142,7 @@ static void test_a_long_push_saves_once( void )
     CHECK_EQ( stored( "param_idx" ), 3u );
 }
 
+/* REQ INP-003 */
 static void test_release_just_either_side_of_the_long_time( void )
 {
     turn( 1 );
@@ -155,6 +158,7 @@ static void test_release_just_either_side_of_the_long_time( void )
     CHECK_EQ( page_now(), 4u );
 }
 
+/* REQ INP-004 */
 /* The loop is late, but the edges are not: what counts is when the switch
  * went up, not when it was noticed. */
 static void test_a_late_poll_does_not_make_a_long_push( void )
@@ -196,6 +200,7 @@ static void test_a_late_poll_does_not_make_a_long_push( void )
     run( SETTLE_MS );
 }
 
+/* REQ INP-002 */
 /* Short pushes switch the theme and are never written without a long one. */
 static void test_taps_switch_the_theme_in_ram_only( void )
 {
@@ -237,6 +242,7 @@ static void test_a_tap_under_a_popup_keeps_it_on_top( void )
     CHECK_EQ( nvm_saves, 6u ); /* the theme alone */
 }
 
+/* REQ INP-005 */
 /* Turning while the knob is pushed moves nothing, then or afterwards. */
 static void test_a_turn_while_pushed_is_dropped( void )
 {
@@ -248,6 +254,7 @@ static void test_a_turn_while_pushed_is_dropped( void )
     CHECK_EQ( page_now(), 5u );
 }
 
+/* REQ CLR-001 CLR-003 */
 /* On a trouble code page, a hold that ends before the two seconds shows the
  * prompt and then goes quietly: nothing is cleared or written. */
 static void test_an_early_release_abandons_the_clear( void )
@@ -270,6 +277,7 @@ static void test_an_early_release_abandons_the_clear( void )
     CHECK_EQ( page_bg(), before );
 }
 
+/* REQ CLR-004 */
 /* The knob does not move the page while a clear runs, and works again once
  * the result has been dismissed. Nothing but the clear address and this page
  * is read, and the clear saves nothing. */

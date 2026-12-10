@@ -137,6 +137,7 @@ static void test_profile_key_is_saved_with_the_page( void )
     CHECK( save_all( 4u, 0u, 0x3672u ) ); /* restore it */
 }
 
+/* REQ SAV-003 */
 /* A profile stored alone, as when an ECU is first seen, leaves the page
  * alone and costs one write. */
 static void test_the_profile_alone_leaves_the_page( void )
@@ -156,6 +157,7 @@ static void test_the_profile_alone_leaves_the_page( void )
     CHECK( gauge_settings_save_profile( 0x3672u ) ); /* restore it */
 }
 
+/* REQ SAV-002 */
 static void test_saved_values_load_back( void )
 {
     size_t param = 0;

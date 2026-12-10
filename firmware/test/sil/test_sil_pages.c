@@ -2,6 +2,7 @@
  * the scales the dials and number pages end up with. */
 #include "test/sil/harness.h"
 
+/* REQ ECU-005 */
 static void test_a_turn_stops_the_stream_and_reads_the_new_parameter( void )
 {
     size_t before = tx_count;

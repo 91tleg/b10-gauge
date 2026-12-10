@@ -27,6 +27,7 @@ static const ecu_param_info_t * find(
     return r;
 }
 
+/* REQ ECU-004 */
 static void test_linear( void )
 {
     const ssm1_profile_t * t = ssm1_profile_find( 0x3672 );
@@ -41,6 +42,7 @@ static void test_linear( void )
     CHECK_EQ( ssm1_decode( find( t, "Barometric Pressure" ), 0 ), 50000 );
 }
 
+/* REQ ECU-004 */
 static void test_signed( void )
 {
     const ecu_param_info_t * i =
@@ -53,6 +55,7 @@ static void test_signed( void )
     CHECK_EQ( ssm1_decode( i, 255 ), -1 );
 }
 
+/* REQ ECU-004 */
 static void test_fuel_trim( void )
 {
     const ecu_param_info_t * i =
@@ -63,6 +66,7 @@ static void test_fuel_trim( void )
     CHECK( ssm1_decode( i, 192 ) == 5000 );
 }
 
+/* REQ ECU-004 */
 static void test_jecs_coolant( void )
 {
     const ecu_param_info_t * i =
@@ -72,6 +76,7 @@ static void test_jecs_coolant( void )
     CHECK_EQ( ssm1_decode( i, 100 ), 1220 );
 }
 
+/* REQ ECU-004 */
 static void test_hitachi_coolant_table( void )
 {
     const ecu_param_info_t * i =
@@ -87,6 +92,7 @@ static void test_hitachi_coolant_table( void )
     CHECK( ssm1_decode( i, 225 ) > 0 );
 }
 
+/* REQ ECU-004 */
 static void test_boost( void )
 {
     const ecu_param_info_t * i =
@@ -104,6 +110,7 @@ static void test_boost( void )
     );
 }
 
+/* REQ ECU-004 */
 static void test_flags( void )
 {
     const ecu_param_info_t * i =
@@ -118,6 +125,7 @@ static void test_flags( void )
     CHECK( !ecu_flag_set( &i->flags[0], 0x7F ) );
 }
 
+/* REQ ECU-004 */
 /* The Hitachi ECUs send km/h. The shown number is value / 10^decimals, and
  * it has to be raw / 1.6 mph, not a tenth of that. */
 static void test_hitachi_speed_is_mph( void )

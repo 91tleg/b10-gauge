@@ -48,6 +48,7 @@ static watch_t watch_until(
     return w;
 }
 
+/* REQ DSP-002 */
 static void test_it_goes_to_the_top_the_bottom_and_rests( void )
 {
     watch_t w = { 0, 100000, false, 0u };
@@ -74,6 +75,7 @@ static void test_it_goes_to_the_top_the_bottom_and_rests( void )
     }
 }
 
+/* REQ DSP-003 */
 static void test_a_theme_change_ends_the_sweep( void )
 {
     watch_t w = { 0, 100000, false, 0u };

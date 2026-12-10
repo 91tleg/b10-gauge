@@ -360,6 +360,7 @@ static const char * row( size_t i )
     return buf;
 }
 
+/* REQ DSP-004 */
 /* Every widget of the page on screen must lie inside the panel. A rect
  * that hangs off an edge wraps when it is stored as an unsigned position
  * and then draws nothing. */
@@ -373,6 +374,7 @@ static void check_widgets_fit_the_panel( void )
     }
 }
 
+/* REQ DSP-001 */
 /* The first frame is the saved page itself: here the code page, drawn once
  * before the panel turns on, not a number screen replaced a moment later. */
 static void test_first_frame_is_the_saved_page( void )
@@ -382,6 +384,7 @@ static void test_first_frame_is_the_saved_page( void )
     CHECK( strcmp( row( 0 ), "  Stored Codes 2/3" ) == 0 );
 }
 
+/* REQ DSP-001 */
 static void test_panel_turns_on_after_exactly_the_first_frame( void )
 {
     CHECK( frame_was_ready_at_display_on );
@@ -442,6 +445,7 @@ static void test_rows_past_the_last_flag_are_blank( void )
     }
 }
 
+/* REQ LNK-002 */
 static void test_names_stay_when_the_value_is_stale( void )
 {
     value_fresh = false;
@@ -544,6 +548,7 @@ static void test_each_page_draws_its_own_content_first( void )
     }
 }
 
+/* REQ SAV-001 */
 /* A switch page has no trouble codes to clear: a long push there saves, with
  * no clear prompt, and the release after it is not a theme tap. */
 static void test_a_long_push_on_a_switch_page_saves( void )
@@ -684,6 +689,7 @@ static void test_a_release_bounce_does_not_dismiss_a_result( void )
     clear_start_ok = true;
 }
 
+/* REQ INP-002 */
 static void test_a_tap_switches_to_dark_and_back( void )
 {
     tap();
@@ -699,6 +705,7 @@ static void test_a_tap_switches_to_dark_and_back( void )
     CHECK_EQ( page[1].fg, 0x632Cu );
 }
 
+/* REQ INP-002 */
 static void test_theme_is_saved_only_by_a_long_push( void )
 {
     unsigned saves_before;
@@ -724,6 +731,7 @@ static void test_theme_is_saved_only_by_a_long_push( void )
     turn( -1 );
 }
 
+/* REQ SAV-001 */
 /* A write the flash refuses pops up as a failure. Runs last: the test before
  * leaves a theme on screen that is not the stored one, so this save writes. */
 static void test_a_refused_save_pops_up_as_failed( void )

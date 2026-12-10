@@ -48,6 +48,7 @@ static void run_to(
     }
 }
 
+/* REQ DSP-002 */
 static void test_it_moves_steadily_through_top_bottom_and_rest( void )
 {
     /* The first poll starts at rest, which is zero on a scale that crosses
