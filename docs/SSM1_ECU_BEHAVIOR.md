@@ -3,7 +3,7 @@
 What a real Subaru SSM1 ECU does on the wire, measured from the nRF52840 DK
 connected to the car's B35 Select Monitor connector. Use this as the
 reference when the firmware or the fake ECUs (`firmware/test/test_ssm1.c`,
-`firmware/dev/fake_ecu.py`, `firmware/hil/fixture/ecu_sim.cpp`) need to
+`firmware/dev/fake_ecu.py`) need to
 match the real thing.
 
 ## Test conditions

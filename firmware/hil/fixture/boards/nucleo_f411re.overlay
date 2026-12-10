@@ -1,0 +1,7 @@
+/* The MOSFET gate for the device under test's knob switch: A3 (PB0), high is
+ * a press. */
+/ {
+	zephyr,user {
+		button-gate-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+	};
+};
