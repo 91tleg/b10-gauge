@@ -202,4 +202,8 @@ target_compile_definitions(test_st77916 PRIVATE DISPLAY_WIDTH=360u
                                                 DISPLAY_HEIGHT=360u)
 add_test(NAME st77916 COMMAND test_st77916)
 
+# The bench fixture's ECU model is plain C, so it runs here.
+add_executable(test_sim_core test_sim_core.c ../hil/fixture/sim_core.c)
+add_test(NAME sim_core COMMAND test_sim_core)
+
 add_subdirectory(sil)

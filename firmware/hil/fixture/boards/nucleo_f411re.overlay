@@ -1,0 +1,20 @@
+/* The MOSFET gate for the device under test's knob switch: A3 (PB0), high is
+ * a press. */
+/ {
+	zephyr,user {
+		button-gate-gpios = <&gpiob 0 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+/* The ECU lines: TX D8 (PA9), RX D2 (PA10). Zephyr's board file puts USART1
+ * on PB6 and PB7. An unconnected RX must idle high, or it reads as breaks. */
+&usart1 {
+	status = "okay";
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <9600>; /* main.c sets the real rate */
+};
+
+&usart1_rx_pa10 {
+	bias-pull-up;
+};

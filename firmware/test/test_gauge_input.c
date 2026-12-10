@@ -106,6 +106,7 @@ static void pass( uint32_t delta_ms )
     ev = gauge_input_push( now );
 }
 
+/* REQ INP-002 */
 static void test_tap( void )
 {
     set_push( true );
@@ -131,6 +132,7 @@ static void test_hold_then_abort( void )
     CHECK_EQ( ev, PUSH_EVENT_ABORT );
 }
 
+/* REQ INP-003 */
 static void test_long_push_then_quiet( void )
 {
     set_push( true );
@@ -205,6 +207,7 @@ static void test_release_bounce_does_not_abort_a_hold( void )
     pass( 40 );
 }
 
+/* REQ INP-004 */
 /* The same bounce during a short press must not turn it into a tap. */
 static void test_release_bounce_does_not_tap_early( void )
 {
@@ -224,6 +227,7 @@ static void test_release_bounce_does_not_tap_early( void )
     CHECK_EQ( ev, PUSH_EVENT_TAP ); /* the real release */
 }
 
+/* REQ INP-004 */
 /* A 2 ms pulse that the loop only gets to after 100 ms is still a 2 ms
  * pulse: the edges carry their own times. */
 static void test_a_late_glitch_is_not_a_press( void )

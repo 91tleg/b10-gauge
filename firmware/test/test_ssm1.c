@@ -348,6 +348,7 @@ static void test_starts_while_the_ecu_is_repeating_its_id( void )
     CHECK_EQ( wrong_values, 0 );
 }
 
+/* REQ ECU-003 */
 static void test_identifies_all_six( void )
 {
     const uint16_t ids[] = { 0x3671, 0x3672, 0x3170, 0x3270, 0x3272, 0x3273 };
@@ -368,6 +369,7 @@ static void test_identifies_all_six( void )
     }
 }
 
+/* REQ ECU-003 */
 static void test_every_parameter_of_every_profile_reads( void )
 {
     const uint16_t ids[] = { 0x3671, 0x3672, 0x3170, 0x3270, 0x3272, 0x3273 };
@@ -543,6 +545,7 @@ static void test_ecu_powers_up_late( void )
     CHECK( value_ok( 0 ) );
 }
 
+/* REQ ECU-005 */
 static void test_switch_parameter( void )
 {
     int32_t v;
@@ -596,6 +599,7 @@ static void test_reads_value( void )
     CHECK_EQ( wrong_values, 0 );
 }
 
+/* REQ LNK-003 */
 static void test_lost_byte_recovers( void )
 {
     boot();
@@ -606,6 +610,7 @@ static void test_lost_byte_recovers( void )
     CHECK_EQ( wrong_values, 0 );
 }
 
+/* REQ LNK-003 */
 static void test_noise_burst_recovers( void )
 {
     boot();
@@ -619,6 +624,7 @@ static void test_noise_burst_recovers( void )
     CHECK_EQ( wrong_values, 0 );
 }
 
+/* REQ LNK-003 */
 static void test_parity_errors_recover( void )
 {
     boot();
@@ -672,6 +678,7 @@ static void test_absent_ecu_backs_off( void )
     CHECK( tx_bytes < 200 ); /* but not a flood */
 }
 
+/* REQ LNK-001 LNK-003 */
 static void test_ecu_dies_and_returns( void )
 {
     int32_t v;
@@ -763,6 +770,7 @@ static void test_clear_every_profile( void )
     }
 }
 
+/* REQ CLR-002 */
 static void test_clear_write_spacing( void )
 {
     uint8_t b[8];
@@ -819,6 +827,7 @@ static void test_clear_survives_lost_bytes( void )
     CHECK_EQ( sim.writes, 4 );
 }
 
+/* REQ CLR-005 */
 static void test_clear_fails_when_ecu_dies( void )
 {
     boot();
@@ -926,6 +935,7 @@ static void test_a_second_clear_in_the_same_session( void )
     }
 }
 
+/* REQ CLR-005 */
 /* The ECU stays busy past the wait and answers before the limit: the clear
  * is done when it does, not when the wait ends. */
 static void test_an_ecu_that_answers_late_still_finishes_the_clear( void )
@@ -945,6 +955,7 @@ static void test_an_ecu_that_answers_late_still_finishes_the_clear( void )
     CHECK( value_ok( 0 ) );
 }
 
+/* REQ CLR-005 */
 /* The ECU is still silent at the limit: the clear fails, and the gauge reads
  * again when the ECU finally returns. */
 static void test_an_ecu_silent_past_the_limit_fails_the_clear( void )

@@ -37,6 +37,7 @@ static void test_known_registers( void )
     CHECK_EQ( reg, 0x10000000u );
 }
 
+/* REQ ECU-001 */
 /* The ECU's rate: 1953 baud is the 1953.125 of the SSM1 line, and it is a
  * register value the hardware holds exactly. */
 static void test_the_ecu_rate_is_exact( void )

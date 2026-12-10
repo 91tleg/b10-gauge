@@ -3,6 +3,7 @@
  * the serial link fails and recovers. */
 #include "test/sil/harness.h"
 
+/* REQ DSP-001 */
 static void test_the_first_frame_comes_before_the_ecu_answers( void )
 {
     /* Nothing was saved: the first profile is assumed and its first page is
@@ -27,6 +28,7 @@ static void test_the_ecu_identifies_and_the_dial_gets_its_reading( void )
     CHECK_EQ( dial_value, expected( 0 ) ); /* system voltage, hundredths */
 }
 
+/* REQ LNK-001 LNK-003 */
 static void test_the_link_drops_and_comes_back( void )
 {
     sim.alive = false;

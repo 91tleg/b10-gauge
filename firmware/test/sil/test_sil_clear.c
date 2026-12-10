@@ -15,6 +15,7 @@ static size_t first_code_page( void )
     return idx;
 }
 
+/* REQ CLR-001 CLR-002 */
 static void test_a_held_press_clears_the_codes_through_the_wire( void )
 {
     const ssm1_profile_t * p = profile();
@@ -164,6 +165,7 @@ static void test_a_quiet_ecu_does_not_end_or_disturb_the_clear( void )
     CHECK_EQ( value, expected( code_page ) );
 }
 
+/* REQ CLR-005 */
 /* The ECU never comes back: the clear fails at its limit, the page says so,
  * and the gauge keeps trying to read. */
 static void test_an_ecu_that_never_returns_fails_the_clear( void )

@@ -53,6 +53,7 @@ static void scenario_fresh( void )
     CHECK( voltage_dial_shown() );
 }
 
+/* REQ SAV-003 */
 /* The remembered ECU is not the one that answers: its pages are replaced,
  * the page goes back to the first, and the new profile and page are stored
  * so the next start does not mix the old page with the new profile. */

@@ -11,8 +11,7 @@ on:
       - 'firmware/**'
       - '.github/workflows/**'
 
-# A new push to a branch or pull request cancels that ref's older run, so
-# only the latest commit builds. Runs on main always finish.
+# A new push to a branch or pull request cancels that ref's older run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -46,27 +45,23 @@ jobs:
         run: ctest --test-dir firmware/build-test --output-on-failure
 
   firmware-build:
-    # Uses Nordic's own prebuilt toolchain image, pinned to the same NCS
-    # revision AGENTS.md uses locally (/opt/nordic/ncs/v3.2.4), so this
-    # exercises the identical compiler/SDK version. There is no west.yml
-    # in this repo (firmware/app is a freestanding application), so the
-    # workspace is initialized from the sdk-nrf manifest at that tag; the
-    # resulting ncs/ checkout (zephyr, nrf, and all west modules) is
-    # cached since it does not change unless NCS_VERSION below does.
-    # One build per board. The STM32 one also fetches ST's drivers, which
-    # the sdk-nrf manifest leaves out; the same toolchain compiles both.
     name: Firmware build (${{ matrix.name }})
     runs-on: ubuntu-latest
     strategy:
-      # One board failing still shows whether the other builds.
       fail-fast: false
       matrix:
         include:
           - name: nrf52840dk
             board: nrf52840dk/nrf52840
+            app: firmware/app
             cmake_args: ''
           - name: nucleo_f411re
             board: nucleo_f411re
+            app: firmware/app
+            cmake_args: '-- -DEXTRA_ZEPHYR_MODULES="$GITHUB_WORKSPACE/hal_stm32"'
+          - name: hil_fixture
+            board: nucleo_f411re
+            app: firmware/hil/fixture
             cmake_args: '-- -DEXTRA_ZEPHYR_MODULES="$GITHUB_WORKSPACE/hal_stm32"'
     container:
       image: ghcr.io/nrfconnect/sdk-nrf-toolchain:v3.2.4
@@ -98,7 +93,7 @@ jobs:
           fi
           cd ncs && west update --narrow -o=--depth=1
       - name: Fetch ST drivers
-        if: matrix.name == 'nucleo_f411re'
+        if: matrix.board == 'nucleo_f411re'
         run: |
           git init -q hal_stm32
           git -C hal_stm32 fetch -q --depth 1 \
@@ -108,24 +103,14 @@ jobs:
         working-directory: ncs
         run: |
           west build -b ${{ matrix.board }} \
-            "$GITHUB_WORKSPACE/app-repo/firmware/app" \
+            "$GITHUB_WORKSPACE/app-repo/${{ matrix.app }}" \
             -d "$GITHUB_WORKSPACE/app-repo/firmware/build" --pristine \
             ${{ matrix.cmake_args }}
 
   misra:
-    # Direct source scan, no build required: every file here is plain
-    # C99 with zero Zephyr dependency except firmware/hal/*/*.c and
-    # firmware/app/fw_info.c (both excluded below), which need real
-    # devicetree/Kconfig headers from an actual west build to
-    # type-check correctly. Run tools/check-misra.sh against a real
-    # firmware/build/compile_commands.json (see AGENTS.md) for those.
     name: MISRA
     runs-on: ubuntu-latest
     env:
-      # Which rules fire changes from one cppcheck release to the next, so
-      # the check runs on one release built from source rather than
-      # whatever apt ships. Run the same release locally to reproduce a
-      # finding, and change the version and hash together.
       CPPCHECK_VERSION: "2.20.0"
       CPPCHECK_SHA256: "7be7992439339017edb551d8e7d2315f9bb57c402da50c2cee9cd0e2724600a1"
     steps:

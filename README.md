@@ -61,4 +61,4 @@ cmake --build firmware/build-test
 ctest --test-dir firmware/build-test --output-on-failure
 ```
 
-To test without a car, see [firmware/dev](firmware/dev/README.md) (a computer plays the ECU) and [firmware/hil](firmware/hil/SETUP.md) (bench rig).
+To test without a car, see [firmware/dev](firmware/dev/README.md) (a computer plays the ECU) and [firmware/hil](firmware/hil) (bench rig).

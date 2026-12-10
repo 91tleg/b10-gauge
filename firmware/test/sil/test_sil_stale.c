@@ -64,6 +64,7 @@ test_a_silent_ecu_blanks_the_value_then_the_link_and_recovers( void )
     CHECK( back_after <= 3000u );
 }
 
+/* REQ LNK-002 LNK-004 */
 /* One page the ECU never answers. Moving onto it must not show the fresh
  * reading of the page just left, it keeps asking, and moving on again is not
  * held up by the pause between its attempts. */
@@ -160,6 +161,7 @@ static char shown_state( size_t r )
     return ( text[0] == '\0' ) ? '?' : text[strlen( text ) - 1u];
 }
 
+/* REQ LNK-002 */
 /* A flags byte that goes stale shows dashes with the names still in place,
  * never a wrong state, and shows its states again when the ECU returns. */
 static void test_a_stale_flags_byte_shows_dashes_and_the_names_stay( void )

@@ -1,18 +1,7 @@
 """Pytest fixtures for the bench HIL rig.
 
-Env vars:
-  HIL_DUT_PORT        Serial device for the DK's console UART -- the same
-                       USB cable already used to flash/debug it (UART0;
-                       see firmware/bsp/*/board.overlay). Required by any
-                       test using the `dut` fixture.
-  HIL_ACTUATOR_PORT    Serial device for the button-actuator fixture
-                       (firmware/hil/fixture/button_actuator.ino). Required
-                       by any test using the `button` fixture.
-
-A test that needs hardware and finds its env var unset is skipped, not
-failed: that keeps `pytest firmware/hil` runnable on a machine with no
-rig attached (e.g. accidentally, or in a sandboxed agent) without every
-test going red.
+HIL_DUT_PORT is the device under test's console serial port and HIL_FIXTURE_PORT the
+fixture's. A test whose variable is unset is skipped.
 """
 
 import os
@@ -21,11 +10,17 @@ import time
 import pytest
 import serial
 
-DUT_BAUD = 115200  # Zephyr's default console baud
+DUT_BAUD = 115200
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "req(id): the requirement in docs/REQUIREMENTS.md the test checks"
+    )
 
 
 class DutConsole:
-    """Line-buffered view of the DK's console UART."""
+    """Line-buffered view of the device under test's console UART."""
 
     def __init__(self, port):
         self._ser = serial.Serial(port, DUT_BAUD, timeout=0.2)
@@ -75,9 +70,7 @@ class DutConsole:
         )
 
     def wait_for_any_output(self, timeout):
-        """Blocks until any byte arrives. Used where the exact text isn't
-        worth pinning down (see test_watchdog.py's comment on why "any
-        output at all" is already a meaningful signal here)."""
+        """Blocks until any byte arrives."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             chunk = self._ser.read(4096)
@@ -96,13 +89,26 @@ def dut():
     console.close()
 
 
-class ButtonActuator:
-    """Talks to firmware/hil/fixture/button_actuator.ino over USB serial."""
+FIXTURE_NAME = "b10-hil-fixture"
+FIXTURE_PROTOCOL = "2"
+
+
+class Fixture:
+    """Talks to the firmware in firmware/hil/fixture over its USB serial
+    port, after checking that it is that firmware and speaks this protocol."""
 
     def __init__(self, port):
         self._ser = serial.Serial(port, 115200, timeout=2.0)
-        time.sleep(2.0)  # most USB-serial boards reset on port open
+        time.sleep(0.5)
         self._ser.reset_input_buffer()
+        fields = self._command("VERSION").split()
+        if fields[1:3] != [FIXTURE_NAME, FIXTURE_PROTOCOL]:
+            self._ser.close()
+            raise RuntimeError(
+                f"expected {FIXTURE_NAME} protocol {FIXTURE_PROTOCOL}, "
+                f"the fixture said {fields[1:3]!r}"
+            )
+        self.build = fields[3] if len(fields) > 3 else "unknown"
 
     def close(self):
         self._ser.close()
@@ -111,25 +117,43 @@ class ButtonActuator:
         self._ser.write((line + "\n").encode())
         reply = self._ser.readline().decode(errors="replace").strip()
         if not reply.startswith("OK"):
-            raise RuntimeError(f"actuator rejected {line!r}: {reply!r}")
+            raise RuntimeError(f"fixture rejected {line!r}: {reply!r}")
+        return reply
 
     def tap(self):
         """A brief press well under any real debounce/hold threshold."""
         self._command("TAP")
 
     def hold(self, ms):
-        """Presses, waits exactly ms, then releases -- blocks until done."""
-        self._command(f"HOLD {ms}")
-        # The .ino only replies after releasing, but pad for USB latency
+        """Presses, waits exactly ms, then releases. Blocks until done."""
+        self._ser.timeout = ms / 1000 + 2.0
+        try:
+            self._command(f"HOLD {ms}")
+        finally:
+            self._ser.timeout = 2.0
+        # The fixture only replies after releasing, but pad for USB latency
         # so the DUT has definitely already seen the release edge too.
         time.sleep(0.05)
 
+    def run(self, scenario, rom="3672"):
+        """Starts playing the ECU. rom is the hex ROM ID key."""
+        self._command(f"RUN {scenario} {rom}")
+
+    def stop(self):
+        self._command("STOP")
+
+    def status(self):
+        """The STATUS reply as a dict of its key=value fields."""
+        fields = self._command("STATUS").split()[1:]
+        return dict(f.split("=", 1) for f in fields)
+
 
 @pytest.fixture
-def button():
-    port = os.environ.get("HIL_ACTUATOR_PORT")
+def fixture():
+    port = os.environ.get("HIL_FIXTURE_PORT")
     if not port:
-        pytest.skip("HIL_ACTUATOR_PORT not set: no button actuator attached")
-    actuator = ButtonActuator(port)
-    yield actuator
-    actuator.close()
+        pytest.skip("HIL_FIXTURE_PORT not set: no fixture attached")
+    link = Fixture(port)
+    yield link
+    link.stop()
+    link.close()
