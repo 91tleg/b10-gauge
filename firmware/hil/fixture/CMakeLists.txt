@@ -12,5 +12,6 @@ if(NOT FIXTURE_BUILD)
   set(FIXTURE_BUILD unknown)
 endif()
 
-target_sources(app PRIVATE main.c)
+zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/../..)
+target_sources(app PRIVATE main.c sim_core.c)
 target_compile_definitions(app PRIVATE FIXTURE_BUILD="${FIXTURE_BUILD}")

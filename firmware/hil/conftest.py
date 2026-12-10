@@ -90,10 +90,10 @@ def dut():
 
 
 FIXTURE_NAME = "b10-hil-fixture"
-FIXTURE_PROTOCOL = "1"
+FIXTURE_PROTOCOL = "2"
 
 
-class ButtonActuator:
+class Fixture:
     """Talks to the firmware in firmware/hil/fixture over its USB serial
     port, after checking that it is that firmware and speaks this protocol."""
 
@@ -126,17 +126,34 @@ class ButtonActuator:
 
     def hold(self, ms):
         """Presses, waits exactly ms, then releases. Blocks until done."""
-        self._command(f"HOLD {ms}")
+        self._ser.timeout = ms / 1000 + 2.0
+        try:
+            self._command(f"HOLD {ms}")
+        finally:
+            self._ser.timeout = 2.0
         # The fixture only replies after releasing, but pad for USB latency
         # so the DUT has definitely already seen the release edge too.
         time.sleep(0.05)
 
+    def run(self, scenario, rom="3672"):
+        """Starts playing the ECU. rom is the hex ROM ID key."""
+        self._command(f"RUN {scenario} {rom}")
+
+    def stop(self):
+        self._command("STOP")
+
+    def status(self):
+        """The STATUS reply as a dict of its key=value fields."""
+        fields = self._command("STATUS").split()[1:]
+        return dict(f.split("=", 1) for f in fields)
+
 
 @pytest.fixture
-def button():
+def fixture():
     port = os.environ.get("HIL_FIXTURE_PORT")
     if not port:
         pytest.skip("HIL_FIXTURE_PORT not set: no fixture attached")
-    actuator = ButtonActuator(port)
-    yield actuator
-    actuator.close()
+    link = Fixture(port)
+    yield link
+    link.stop()
+    link.close()
