@@ -12,35 +12,56 @@
 #include "lib/ecu/ssm1/ssm1_decode.h"
 
 #define PUSH_ID ( ( hal_gpio_id_t )1u )
-#define BYTE_MS ( 6u ) /* about 5.6 ms per 8E1 byte at 1953 baud */
 #define ID_ADDR ( 0xFFFEu )
+
+/* The ECU's timing as measured on the car, docs/SSM1_ECU_BEHAVIOR.md. */
+#define BYTE_MS     ( 6u )  /* between the bytes of a frame, 5.6 ms */
+#define BYTE_TENTHS ( 56u ) /* one 8E1 byte at 1953 baud, in 0.1 ms */
+#define FRAME_MS    ( 82u ) /* from one frame's start to the next */
+#define REPLY_MS    ( 28u ) /* whole read received to first reply byte */
+#define FRAME_LEN   ( 3u )
+#define RX_ERROR    ( 0x100u ) /* a queued byte the UART could not read */
+#define RX_LEN      ( 512u )
+#define WIRE_LEN    ( 64u )
 
 uint32_t now;
 
 sim_t sim;
 
-/* Bytes the gauge receives, in order. */
-static uint8_t rx_queue[512];
+/* Bytes and errors the gauge receives, in order. */
+static uint16_t rx_queue[RX_LEN];
 static size_t rx_head;
 static size_t rx_tail;
 
-static void rx_push( uint8_t b )
+static void rx_push( uint16_t b )
 {
-    if ( ( ( rx_tail + 1u ) % sizeof( rx_queue ) ) != rx_head )
+    if ( ( ( rx_tail + 1u ) % RX_LEN ) != rx_head )
     {
         rx_queue[rx_tail] = b;
-        rx_tail           = ( rx_tail + 1u ) % sizeof( rx_queue );
+        rx_tail           = ( rx_tail + 1u ) % RX_LEN;
     }
 }
 
 uint8_t mem( uint16_t addr )
 {
-    return ( uint8_t )( ( addr * 7u + 3u ) & 0xFFu );
+    return ( uint8_t )( ( addr * 7u + 3u + sim.offset ) & 0xFFu );
 }
 
 uint8_t tx_log[1024];
 uint32_t tx_time[1024];
 size_t tx_count;
+
+/* Bytes on their way to the ECU, each with the time it arrives. */
+typedef struct
+{
+    uint8_t byte;
+    uint32_t at;
+} wire_t;
+
+static wire_t wire[WIRE_LEN];
+static size_t wire_head;
+static size_t wire_tail;
+static uint32_t wire_free; /* when the line is next idle, in 0.1 ms */
 
 const char * trace_log[16];
 size_t trace_count;
@@ -67,7 +88,7 @@ hal_status_t hal_uart_open(
     return uart_open_result;
 }
 
-static void sim_rx( uint8_t b )
+static void sim_receive( uint8_t b )
 {
     if ( sim.alive )
     {
@@ -78,16 +99,23 @@ static void sim_rx( uint8_t b )
             sim.cmd_len = 0u;
             if ( sim.cmd[0] == 0x12u )
             {
-                sim.streaming = false;
-                sim.id_mode   = false;
+                /* A frame already going out is still finished. */
+                sim.streaming  = false;
+                sim.id_mode    = false;
+                sim.id_pending = false;
             }
             else if ( sim.cmd[0] == 0x78u )
             {
-                sim.streaming = true;
-                sim.id_mode   = false;
-                sim.addr    = ( uint16_t )( ( sim.cmd[1] << 8 ) | sim.cmd[2] );
-                sim.phase   = 0u;
-                sim.next_ms = now + BYTE_MS;
+                /* While streaming, the new address takes the next frame. */
+                if ( !sim.streaming )
+                {
+                    sim.frame_at = now + REPLY_MS;
+                }
+                sim.streaming   = true;
+                sim.id_mode     = false;
+                sim.id_pending  = false;
+                sim.header_sent = false;
+                sim.addr = ( uint16_t )( ( sim.cmd[1] << 8 ) | sim.cmd[2] );
             }
             else if ( ( sim.cmd[0] == 0x00u ) && ( sim.cmd[1] == 0xFFu )
                       && ( sim.cmd[2] == 0xFFu ) )
@@ -120,8 +148,15 @@ size_t hal_uart_write(
     size_t len
 )
 {
+    size_t room = ( ( wire_head + WIRE_LEN ) - wire_tail - 1u ) % WIRE_LEN;
+    size_t sent = ( len <= room ) ? len : 0u;
+
     ( void )id;
-    for ( size_t i = 0; i < len; i++ )
+    if ( wire_free < ( now * 10u ) )
+    {
+        wire_free = now * 10u;
+    }
+    for ( size_t i = 0; i < sent; i++ )
     {
         if ( tx_count < sizeof( tx_log ) )
         {
@@ -129,9 +164,12 @@ size_t hal_uart_write(
             tx_time[tx_count] = now;
             tx_count++;
         }
-        sim_rx( buf[i] );
+        wire_free += BYTE_TENTHS;
+        wire[wire_tail].byte = buf[i];
+        wire[wire_tail].at   = ( wire_free + 9u ) / 10u;
+        wire_tail            = ( wire_tail + 1u ) % WIRE_LEN;
     }
-    return len;
+    return sent;
 }
 
 hal_uart_rx_t hal_uart_read(
@@ -144,61 +182,92 @@ hal_uart_rx_t hal_uart_read(
     ( void )id;
     if ( rx_head != rx_tail )
     {
-        *byte   = rx_queue[rx_head];
-        rx_head = ( rx_head + 1u ) % sizeof( rx_queue );
-        result  = HAL_UART_RX_BYTE;
+        if ( rx_queue[rx_head] == RX_ERROR )
+        {
+            result = HAL_UART_RX_ERROR;
+        }
+        else
+        {
+            *byte  = ( uint8_t )rx_queue[rx_head];
+            result = HAL_UART_RX_BYTE;
+        }
+        rx_head = ( rx_head + 1u ) % RX_LEN;
     }
     return result;
 }
 
+static void sim_start_frame( void )
+{
+    /* The ID bytes follow at least one ordinary frame of the ID address. */
+    if ( sim.id_pending && sim.header_sent && ( sim.addr == ID_ADDR ) )
+    {
+        sim.id_pending = false;
+        sim.id_mode    = true;
+    }
+    if ( sim.id_mode )
+    {
+        ( void )memcpy( sim.frame, sim.rom, FRAME_LEN );
+    }
+    else
+    {
+        sim.frame[0]    = ( uint8_t )( sim.addr >> 8 );
+        sim.frame[1]    = ( uint8_t )( sim.addr & 0xFFu );
+        sim.frame[2]    = ( sim.addr == ID_ADDR ) ? 0x55u : mem( sim.addr );
+        sim.header_sent = true;
+    }
+    sim.sent     = 0u;
+    sim.byte_at  = now;
+    sim.frame_at = now + FRAME_MS;
+}
+
+/* The next byte of the frame reaches the gauge, unless the line spoils it. */
+static void line_send( void )
+{
+    if ( ( sim.fault_count > 0u ) && ( sim.sent == sim.fault_pos ) )
+    {
+        sim.fault_count--;
+        if ( sim.fault == LINE_ERROR )
+        {
+            rx_push( RX_ERROR );
+        }
+    }
+    else
+    {
+        rx_push( sim.frame[sim.sent] );
+    }
+    sim.sent++;
+    sim.byte_at += BYTE_MS;
+}
+
 void sim_stream( void )
 {
+    while ( ( wire_head != wire_tail )
+            && ( ( int32_t )( now - wire[wire_head].at ) >= 0 ) )
+    {
+        sim_receive( wire[wire_head].byte );
+        wire_head = ( wire_head + 1u ) % WIRE_LEN;
+    }
     if ( sim.muted && ( ( int32_t )( now - sim.mute_end ) >= 0 ) )
     {
         sim.muted = false;
     }
-    if ( sim.alive && sim.streaming && !sim.muted
-         && !( sim.dead_addr_set && ( sim.addr == sim.dead_addr ) )
-         && ( ( int32_t )( now - sim.next_ms ) >= 0 ) )
+    if ( !sim.alive || sim.muted )
     {
-        uint8_t b = 0u;
-
-        if ( sim.phase == 0u )
+        sim.sent = FRAME_LEN; /* whatever was going out is lost */
+    }
+    else
+    {
+        if ( sim.streaming && ( sim.sent >= FRAME_LEN )
+             && !( sim.dead_addr_set && ( sim.addr == sim.dead_addr ) )
+             && ( ( int32_t )( now - sim.frame_at ) >= 0 ) )
         {
-            b = ( uint8_t )( sim.addr >> 8 );
+            sim_start_frame();
         }
-        else if ( sim.phase == 1u )
+        if ( ( sim.sent < FRAME_LEN )
+             && ( ( int32_t )( now - sim.byte_at ) >= 0 ) )
         {
-            b = ( uint8_t )( sim.addr & 0xFFu );
+            line_send();
         }
-        else if ( sim.phase == 2u )
-        {
-            b = ( sim.addr == ID_ADDR ) ? 0x55u : mem( sim.addr );
-        }
-        else
-        {
-            b = sim.rom[sim.phase - 3u];
-        }
-        rx_push( b );
-        /* The real ECU finishes the frame it is sending, then repeats the
-         * three ID bytes with no header until it is stopped (see
-         * docs/SSM1_ECU_BEHAVIOR.md). */
-        if ( ( sim.phase == 2u ) && ( sim.addr == ID_ADDR ) && sim.id_pending )
-        {
-            sim.id_pending = false;
-            sim.id_mode    = true;
-            sim.phase      = 3u;
-        }
-        else if ( sim.phase == 5u )
-        {
-            sim.phase = sim.id_mode ? 3u : 0u;
-        }
-        else
-        {
-            sim.phase =
-                ( sim.phase == 2u ) ? 0u : ( uint8_t )( sim.phase + 1u );
-        }
-        sim.next_ms += BYTE_MS;
     }
 }
 
@@ -569,6 +638,10 @@ void sim_reset( uint16_t key )
     sim.rom[0] = ( uint8_t )( key & 0xFFu );
     sim.rom[1] = ( uint8_t )( key >> 8 );
     sim.rom[2] = 0x01u;
+    sim.sent   = FRAME_LEN; /* nothing on its way out */
+    wire_head  = 0u;
+    wire_tail  = 0u;
+    wire_free  = 0u;
 }
 
 void boot_fresh( uint16_t key )

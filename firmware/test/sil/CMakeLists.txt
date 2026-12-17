@@ -7,17 +7,20 @@ set(SIL_COMMON_SOURCES
   ../../app/gauge_info.c ../../app/gauge_input.c ../../app/gauge_number.c
   ../../app/gauge_settings.c ../../app/gauge_sweep.c)
 
-foreach(t boot pages clear sweep persist knob stale firstrun)
+foreach(t boot pages clear sweep persist knob stale line firstrun)
   add_executable(test_sil_${t} test_sil_${t}.c ${SIL_COMMON_SOURCES})
   target_include_directories(test_sil_${t} PRIVATE ../../app ../../hal
                              ../../lib/display ../../lib/ui)
   target_link_libraries(test_sil_${t} PRIVATE ssm1 encoder fmt textfit)
 endforeach()
 
-foreach(t boot pages clear knob stale)
+foreach(t boot pages clear knob stale line)
   add_test(NAME sil_${t} COMMAND test_sil_${t})
   set_tests_properties(sil_${t} PROPERTIES LABELS sil)
 endforeach()
+
+add_test(NAME sil_line_ident COMMAND test_sil_line ident)
+set_tests_properties(sil_line_ident PROPERTIES LABELS sil)
 
 # The same clear with an ECU that goes quiet while it writes its memory: one
 # that speaks again late, and one that never does. Each is its own start.

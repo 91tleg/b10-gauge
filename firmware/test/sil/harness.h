@@ -29,6 +29,13 @@
 /* The simulated time in milliseconds. */
 extern uint32_t now;
 
+/* How the line spoils a byte: it never arrives, or the UART flags it. */
+typedef enum
+{
+    LINE_DROP,
+    LINE_ERROR
+} line_fault_t;
+
 typedef struct
 {
     bool alive;
@@ -36,10 +43,18 @@ typedef struct
     uint16_t addr;
     uint8_t cmd[4];
     uint8_t cmd_len;
-    uint8_t phase;   /* 0..2 frame, 3..5 ROM ID bytes */
-    bool id_pending; /* ROM ID asked for, sent after the current frame */
-    bool id_mode;    /* repeating the ID bytes, no header, until stopped */
-    uint32_t next_ms;
+    uint8_t frame[3]; /* the frame going out */
+    uint8_t sent;     /* bytes of it already sent */
+    uint32_t byte_at;
+    uint32_t frame_at;
+    bool header_sent; /* a frame with the address went out since the read */
+    bool id_pending;  /* ROM ID asked for, sent from the next frame */
+    bool id_mode;     /* repeating the ID bytes, no header, until stopped */
+    uint8_t offset;   /* added to every value, to change the readings */
+    /* Spoils byte fault_pos (0 to 2) of the next fault_count frames. */
+    line_fault_t fault;
+    uint8_t fault_pos;
+    unsigned fault_count;
     unsigned writes;
     uint8_t write_cmd[8][4];
     uint32_t write_at[8];
