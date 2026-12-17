@@ -1,5 +1,6 @@
 /* Moving between pages: what goes over the wire when the knob is turned, and
  * the scales the dials and number pages end up with. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* REQ ECU-005 */

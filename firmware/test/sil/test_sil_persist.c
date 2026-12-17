@@ -1,6 +1,7 @@
 /* What survives a restart. The firmware can only be restarted by starting the
  * program again, so "save" and "restore" are two runs that share a file
  * standing in for flash. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* The page saved by "save" belongs to a profile other than the first one, so

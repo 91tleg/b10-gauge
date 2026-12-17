@@ -1,6 +1,7 @@
 /* What the gauge opens on, and what it remembers, when it meets an ECU for the
  * first time or a different one. Each case is its own start, because the
  * gauge's state lasts for the whole run. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* A profile other than the simulated ECU's, with a page of its own. */

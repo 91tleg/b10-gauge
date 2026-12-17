@@ -4,6 +4,7 @@
  * and the serial line. The scenarios run one after another from one
  * power-on, so each starts on the page the last one left, and the page
  * numbers below follow that order. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* A page change: stop, silence, read, first data. */

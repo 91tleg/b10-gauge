@@ -1,5 +1,6 @@
 /* Clearing trouble codes with a held press, through the wire: the writes the
  * ECU receives, their spacing, and what the page says. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* Index of the first parameter whose bits are trouble codes. */

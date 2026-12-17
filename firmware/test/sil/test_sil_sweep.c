@@ -6,6 +6,7 @@
  *
  * "run" lets the sweep finish. "theme" pushes the knob while it is under way.
  */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* What the dial was told, millisecond by millisecond, from now to t. */

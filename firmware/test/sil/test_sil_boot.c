@@ -1,6 +1,7 @@
 /* A cold start against a simulated ECU: the first frame comes before the ECU
  * says anything, then it identifies and the dial gets its reading. After that
  * the serial link fails and recovers. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* REQ DSP-001 */
