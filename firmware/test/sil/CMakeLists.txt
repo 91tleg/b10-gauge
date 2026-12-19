@@ -1,22 +1,26 @@
 # Software in the loop: the real gauge, input, ECU glue and SSM1 session
 # against a simulated ECU on a fake serial line, in simulated time. Each test
-# is its own program, and each includes harness.h for the fakes.
-set(SIL_APP_SOURCES
+# is its own program, linked with the fakes in harness.c.
+set(SIL_COMMON_SOURCES
+  harness.c ../fake_popup.c ../fake_qdec.c
   ../../app/ecu_io.c ../../app/gauge.c ../../app/gauge_flags.c
   ../../app/gauge_info.c ../../app/gauge_input.c ../../app/gauge_number.c
   ../../app/gauge_settings.c ../../app/gauge_sweep.c)
 
-foreach(t boot pages clear sweep persist knob stale firstrun)
-  add_executable(test_sil_${t} test_sil_${t}.c ${SIL_APP_SOURCES})
+foreach(t boot pages clear sweep persist knob stale line firstrun)
+  add_executable(test_sil_${t} test_sil_${t}.c ${SIL_COMMON_SOURCES})
   target_include_directories(test_sil_${t} PRIVATE ../../app ../../hal
                              ../../lib/display ../../lib/ui)
   target_link_libraries(test_sil_${t} PRIVATE ssm1 encoder fmt textfit)
 endforeach()
 
-foreach(t boot pages clear knob stale)
+foreach(t boot pages clear knob stale line)
   add_test(NAME sil_${t} COMMAND test_sil_${t})
   set_tests_properties(sil_${t} PROPERTIES LABELS sil)
 endforeach()
+
+add_test(NAME sil_line_ident COMMAND test_sil_line ident)
+set_tests_properties(sil_line_ident PROPERTIES LABELS sil)
 
 # The same clear with an ECU that goes quiet while it writes its memory: one
 # that speaks again late, and one that never does. Each is its own start.
@@ -59,7 +63,7 @@ set_tests_properties(sil_persist_restore PROPERTIES FIXTURES_REQUIRED sil_flash
 # fake delay in its loop jumps out after a set time. Each mode is its own start.
 set_source_files_properties(../../app/main.c PROPERTIES COMPILE_DEFINITIONS
                             main=app_main)
-add_executable(test_sil_main test_sil_main.c ../../app/main.c ${SIL_APP_SOURCES})
+add_executable(test_sil_main test_sil_main.c ../../app/main.c ${SIL_COMMON_SOURCES})
 target_include_directories(test_sil_main PRIVATE ../../app ../../hal
                            ../../lib/display ../../lib/ui
                            ../../bsp/nrf52840dk)

@@ -6,10 +6,10 @@
  * others break one thing at startup or in the loop. */
 #include <setjmp.h>
 
-#include "bsp.h"
-#define PUSH_ID BSP_GPIO_KNOB_PUSH
 #include "hal/hal_time.h"
 #include "hal/hal_wdt.h"
+#include "lib/ecu/ecu.h"
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 int app_main( void ); /* main.c, renamed by the build */

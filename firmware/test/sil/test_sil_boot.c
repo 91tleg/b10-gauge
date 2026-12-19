@@ -1,6 +1,7 @@
 /* A cold start against a simulated ECU: the first frame comes before the ECU
  * says anything, then it identifies and the dial gets its reading. After that
  * the serial link fails and recovers. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* REQ DSP-001 */
@@ -28,6 +29,16 @@ static void test_the_ecu_identifies_and_the_dial_gets_its_reading( void )
     CHECK_EQ( dial_value, expected( 0 ) ); /* system voltage, hundredths */
 }
 
+static void test_the_dial_follows_a_changing_reading( void )
+{
+    int32_t before = dial_value;
+
+    sim.offset = 40u;
+    run( 500u );
+    CHECK( dial_value != before );
+    CHECK_EQ( dial_value, expected( 0 ) );
+}
+
 /* REQ LNK-001 LNK-003 */
 static void test_the_link_drops_and_comes_back( void )
 {
@@ -44,6 +55,7 @@ int main( void )
     boot( ROM_KEY );
     test_the_first_frame_comes_before_the_ecu_answers();
     test_the_ecu_identifies_and_the_dial_gets_its_reading();
+    test_the_dial_follows_a_changing_reading();
     test_the_link_drops_and_comes_back();
     return MT_RESULT();
 }

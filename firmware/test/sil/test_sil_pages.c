@@ -1,5 +1,6 @@
 /* Moving between pages: what goes over the wire when the knob is turned, and
  * the scales the dials and number pages end up with. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* REQ ECU-005 */
@@ -30,6 +31,22 @@ static void test_a_turn_stops_the_stream_and_reads_the_new_parameter( void )
     CHECK( strcmp( row( 1 ), text ) == 0 );
 }
 
+static void test_the_number_page_follows_a_changing_reading( void )
+{
+    char before[TEXT_MAX + 1u];
+    char text[TEXT_MAX + 1u];
+
+    ( void )strncpy( before, row( 1 ), TEXT_MAX );
+    before[TEXT_MAX] = '\0';
+    sim.offset       = 25u;
+    run( 500u );
+    ( void )fmt_value(
+        text, sizeof( text ), ecu_param_info( 1 ), expected( 1 )
+    );
+    CHECK( strcmp( row( 1 ), before ) != 0 );
+    CHECK( strcmp( row( 1 ), text ) == 0 );
+}
+
 static void test_rpm_is_digits_and_coolant_dial_gets_the_right_scale( void )
 {
     char text[TEXT_MAX + 1u];
@@ -55,6 +72,7 @@ int main( void )
     boot( ROM_KEY );
     run( 3000u ); /* identified, on the first page */
     test_a_turn_stops_the_stream_and_reads_the_new_parameter();
+    test_the_number_page_follows_a_changing_reading();
     test_rpm_is_digits_and_coolant_dial_gets_the_right_scale();
     return MT_RESULT();
 }

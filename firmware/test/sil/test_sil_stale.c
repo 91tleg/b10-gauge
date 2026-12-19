@@ -2,6 +2,7 @@
  * answers. A value is shown only while it is fresh and only on its own page,
  * the gauge keeps trying, and a page change is never held up by the retries.
  * The scenarios run one after another from one power-on. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 #define FRESH_MS  ( 500u )  /* the session's limit on a shown value */

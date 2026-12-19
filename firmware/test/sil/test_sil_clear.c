@@ -1,5 +1,6 @@
 /* Clearing trouble codes with a held press, through the wire: the writes the
  * ECU receives, their spacing, and what the page says. */
+#include "test/minitest.h"
 #include "test/sil/harness.h"
 
 /* Index of the first parameter whose bits are trouble codes. */
@@ -109,6 +110,30 @@ static unsigned other_commands_between(
     return count;
 }
 
+/* When the gauge sent clear write n. Its waits are timed from then, not from
+ * when the ECU had the whole command. */
+static uint32_t write_sent_at( unsigned n )
+{
+    size_t at = find_cmd(
+        0u,
+        0xAAu,
+        ( uint8_t )( profile()->clear_addr >> 8 ),
+        ( uint8_t )profile()->clear_addr
+    );
+
+    for ( unsigned i = 0u; i < n; i++ )
+    {
+        at = find_cmd(
+            at + 4u,
+            0xAAu,
+            ( uint8_t )( profile()->clear_addr >> 8 ),
+            ( uint8_t )profile()->clear_addr
+        );
+    }
+    CHECK( at < tx_count );
+    return tx_time[at];
+}
+
 /* While the ECU writes its memory the gauge says nothing to it, whatever it
  * hears back. The page keeps saying CLEARING, and the clear ends when the ECU
  * speaks again, not when the wait is over. */
@@ -126,8 +151,8 @@ static void test_a_quiet_ecu_does_not_end_or_disturb_the_clear( void )
     code_page            = start_a_clear();
     wait_for_the_writes();
     CHECK_EQ( sim.writes, 4u );
-    first_write = sim.write_at[0];
-    last_write  = sim.write_at[3];
+    first_write = write_sent_at( 0u );
+    last_write  = write_sent_at( 3u );
     wait_over   = last_write + 22400u;
 
     /* Every few seconds of the silence: still clearing, page intact. */
@@ -179,8 +204,8 @@ static void test_an_ecu_that_never_returns_fails_the_clear( void )
     ( void )start_a_clear();
     wait_for_the_writes();
     CHECK_EQ( sim.writes, 4u );
-    first_write = sim.write_at[0];
-    last_write  = sim.write_at[3];
+    first_write = write_sent_at( 0u );
+    last_write  = write_sent_at( 3u );
 
     while ( ( ecu_clear_state() == ECU_CLEAR_BUSY )
             && ( ( now - first_write ) < 40000u ) )
