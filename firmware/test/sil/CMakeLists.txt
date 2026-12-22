@@ -66,7 +66,7 @@ set_source_files_properties(../../app/main.c PROPERTIES COMPILE_DEFINITIONS
 add_executable(test_sil_main test_sil_main.c ../../app/main.c ${SIL_COMMON_SOURCES})
 target_include_directories(test_sil_main PRIVATE ../../app ../../hal
                            ../../lib/display ../../lib/ui
-                           ../../bsp/nrf52840dk)
+                           ../../boards/nrf52840dk)
 target_link_libraries(test_sil_main PRIVATE ssm1 encoder fmt textfit)
 add_test(NAME sil_main COMMAND test_sil_main)
 add_test(NAME sil_main_nodisplay COMMAND test_sil_main nodisplay)

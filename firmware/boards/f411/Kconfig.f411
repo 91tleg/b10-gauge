@@ -1,0 +1,2 @@
+config BOARD_F411
+	select SOC_STM32F411XE

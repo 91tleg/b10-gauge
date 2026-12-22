@@ -1,0 +1,13 @@
+identifier: f411
+name: STM32F411 board
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+supported:
+  - gpio
+  - spi
+ram: 128
+flash: 512
+vendor: st
