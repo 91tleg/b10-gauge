@@ -21,7 +21,7 @@
 #endif
 
 /* Which bus and control lines the panel is wired to, and how fast the bus
- * may run. The board (BSP) knows these; the driver does not. backlight is only
+ * may run. The board knows these; the driver does not. backlight is only
  * touched when has_backlight is true (some modules tie it permanently on). */
 typedef struct
 {

@@ -12,14 +12,14 @@ One rotary encoder with a push switch.
 | Hold 2 s on the Info page | Save the theme |
 | Hold 2 s on any other page | Save the page and theme |
 
-| Knob pin | nRF52840 DK | NUCLEO-F411RE |
-| --- | --- | --- |
-| A | D3 (P1.04) | D5 (PB4) |
-| B | D4 (P1.05) | D4 (PB5) |
-| Switch | D5 (P1.06) | D6 (PB10) |
-| Common (both) | GND | GND |
+| Knob pin | nRF52840 DK | NUCLEO-F411RE | STM32F411 board |
+| --- | --- | --- | --- |
+| A | D3 (P1.04) | D5 (PB4) | PB4 |
+| B | D4 (P1.05) | D4 (PB5) | PB5 |
+| Switch | D5 (P1.06) | D6 (PB10) | PB10 |
+| Common (all) | GND | GND | GND |
 
-The counts per click and the direction are set in the board's `bsp.h`.
+The counts per click and the direction are set in the board's `board.h`.
 
 ## Build and flash
 
@@ -51,6 +51,18 @@ west build -b nucleo_f411re /path/to/repo/firmware/app \
   -d /path/to/repo/firmware/build-stm32 --pristine -- \
   -DEXTRA_ZEPHYR_MODULES=$HOME/zephyr-modules/hal_stm32
 west flash -d /path/to/repo/firmware/build-stm32 --runner openocd
+```
+
+### STM32F411 board
+
+The board in [hardware/gauge_round_stm32](hardware/gauge_round_stm32), with the 360 pixel panel by default. It needs ST's drivers as above, and `BOARD_ROOT` to find its board definition. Flash over SWD (J3) with an ST-LINK; the console is on the TXD and RXD pads.
+
+```sh
+west build -b f411@0.3.0 /path/to/repo/firmware/app \
+  -d /path/to/repo/firmware/build-f411 --pristine -- \
+  -DBOARD_ROOT=/path/to/repo/firmware \
+  -DEXTRA_ZEPHYR_MODULES=$HOME/zephyr-modules/hal_stm32
+west flash -d /path/to/repo/firmware/build-f411 --runner openocd
 ```
 
 ## Test

@@ -1,13 +1,5 @@
-/* nRF52840 DK pin map. Keep device id order aligned with bsp.h.
- * ECU UART1 uses P1.02/P1.01 through a car-side level shifter.
- * UART0 remains the console.
- * Knob, on the Arduino header: A D3 (P1.04), B D4 (P1.05) and its push
- * switch D5 (P1.06), with the common pins to GND.
- * Display SPI3 (SPIM3, up to 32 MHz) uses the Arduino header: SCK D13
- * (P1.15), MOSI D11 (P1.13) and the unused MISO D12 (P1.14); CS D10 (P1.12),
- * DC D9 (P1.11) and RESET D8 (P1.10). These pins are free on the DK, unlike
- * P0.17 to P0.24, which the QSPI flash and Button 3 share.
- * The display driver controls CS and reset polarity. */
+/* The display pins avoid P0.17 to P0.24, which the QSPI flash and Button 3
+ * share. UART0 is the console. Keep device id order aligned with board.h. */
 
 &pinctrl {
 	/* SCK and MOSI drive hard: at 32 MHz the edges need it. */
@@ -75,9 +67,6 @@
 	pinctrl-names = "default", "sleep";
 };
 
-/* The DK's on-board QSPI flash is wired to P0.17 and P0.19 to P0.23. Nothing
- * here uses it, and the production module (a Raytac MDBT50Q) has no external
- * flash, so the driver stays off. */
 &qspi {
 	status = "disabled";
 };
@@ -88,10 +77,8 @@
 	status = "disabled";
 };
 
-/* The display uses SPIM3, the one SPI instance that reaches 32 MHz. The DK's
- * dts gives it to the Arduino header, with a chip select the display driver
- * does not use: the driver controls CS itself. Short wires are needed at this
- * speed. SPIM moves the bytes by DMA. */
+/* SPIM3 is the one instance that reaches 32 MHz. The driver controls CS, so
+ * the DK's cs-gpios go. */
 &spi3 {
 	status = "okay";
 	pinctrl-0 = <&spi3_display_default>;
@@ -100,8 +87,8 @@
 	/delete-property/ cs-gpios;
 };
 
-/* The knob's decoder. steps must be 360 (see hal_qdec.c). No LED is wired,
- * but the driver wants led-pre. */
+/* steps must be 360 (see hal_qdec.c). No LED is wired, but the driver wants
+ * led-pre. */
 &qdec0 {
 	status = "okay";
 	pinctrl-0 = <&qdec_knob_default>;

@@ -156,7 +156,7 @@ jobs:
             -I firmware/lib/ui \
             -I firmware/lib/display \
             -I firmware/app \
-            -I firmware/bsp/nrf52840dk \
+            -I firmware/boards/nrf52840dk \
             -i firmware/app/fw_info.c \
             -i firmware/lib/display/st77916 \
             firmware/lib/ecu/ssm1 firmware/lib/fmt firmware/lib/textfit \
@@ -185,7 +185,7 @@ jobs:
             -I firmware/lib/ui \
             -I firmware/lib/display \
             -I firmware/app \
-            -I firmware/bsp/nrf52840dk \
+            -I firmware/boards/nrf52840dk \
             -i firmware/app/fw_info.c \
             -i firmware/lib/display/gc9a01 \
             firmware/lib/ecu/ssm1 firmware/lib/fmt firmware/lib/textfit \

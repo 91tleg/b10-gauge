@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Host tests, firmware builds for both boards, MISRA scan and screen previews. Use when a firmware change needs checking.
+description: Host tests, firmware builds for all boards, MISRA scan and screen previews. Use when a firmware change needs checking.
 ---
 
 # Verification
@@ -33,6 +33,13 @@ nrfutil sdk-manager toolchain launch --ncs-version v3.2.4 -- \
 nrfutil sdk-manager toolchain launch --ncs-version v3.2.4 -- \
   west build -b nucleo_f411re "$REPO/firmware/app" \
   -d "$REPO/firmware/build-stm32" --pristine -- \
+  -DEXTRA_ZEPHYR_MODULES="$HOME/zephyr-modules/hal_stm32"
+
+# STM32F411 board
+nrfutil sdk-manager toolchain launch --ncs-version v3.2.4 -- \
+  west build -b f411@0.3.0 "$REPO/firmware/app" \
+  -d "$REPO/firmware/build-f411" --pristine -- \
+  -DBOARD_ROOT="$REPO/firmware" \
   -DEXTRA_ZEPHYR_MODULES="$HOME/zephyr-modules/hal_stm32"
 ```
 
