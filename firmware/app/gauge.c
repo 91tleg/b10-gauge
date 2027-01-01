@@ -12,23 +12,17 @@
 #include "hal/hal_log.h"
 #include "lib/ecu/ecu.h"
 #include "lib/ui/dial.h"
+#include "lib/ui/face_style.h"
 #include "lib/ui/popup.h"
 
 /* Two looks. Dark is a black face with the light theme's numbers inverted;
  * the needle stays red in both. The page colors match the dial's face and
  * ink, so every screen follows the theme. */
-typedef struct
-{
-    uint16_t face; /* dial face and page background */
-    uint16_t ink;  /* dial ticks, numbers and text */
-} theme_t;
-
 #define THEME_COUNT ( 2u )
-#define NEEDLE_RED  ( 0xF922u )
 
-static const theme_t themes[THEME_COUNT] = {
-    { 0xEF5Bu, 0x632Cu }, /* light */
-    { 0x0000u, 0x9CD3u }, /* dark: black face, inverted ink */
+static const face_style_t themes[THEME_COUNT] = {
+    { 0xEF5Bu, 0x632Cu, 0xF922u }, /* light */
+    { 0x0000u, 0x9CD3u, 0xF922u }, /* dark */
 };
 
 /* How long SAVED or SAVE FAILED pops up over the page. */
@@ -531,9 +525,6 @@ static dial_cfg_t boost_dial_cfg = {
     .label               = "TURBO",
     .unit_pos            = "PSI",
     .unit_neg            = "INHG",
-    .face_bg             = 0xEF5Bu,
-    .tick_fg             = 0x632Cu,
-    .needle_fg           = NEEDLE_RED,
     .max_deg_per_s       = 900u,
     .style               = DIAL_STYLE_FULL_SWEEP,
     .neg_major_step      = 10000,
@@ -549,9 +540,6 @@ static dial_cfg_t coolant_dial_cfg = {
     .label_div       = 10,
     .label           = "COOLANT",
     .unit_pos        = "F",
-    .face_bg         = 0xEF5Bu,
-    .tick_fg         = 0x632Cu,
-    .needle_fg       = NEEDLE_RED,
     .max_deg_per_s   = 900u,
     .style           = DIAL_STYLE_UPPER_ARC
 };
@@ -564,9 +552,6 @@ static dial_cfg_t voltage_dial_cfg = {
     .label_div       = 100,
     .label           = "VOLTAGE",
     .unit_pos        = "V",
-    .face_bg         = 0xEF5Bu,
-    .tick_fg         = 0x632Cu,
-    .needle_fg       = NEEDLE_RED,
     .max_deg_per_s   = 900u,
     .style           = DIAL_STYLE_UPPER_ARC
 };
@@ -582,9 +567,6 @@ static dial_cfg_t o2_dial_cfg = {
     .label_div       = 100,
     .label           = "O2",
     .unit_pos        = "V",
-    .face_bg         = 0xEF5Bu,
-    .tick_fg         = 0x632Cu,
-    .needle_fg       = NEEDLE_RED,
     .max_deg_per_s   = 900u,
     .style           = DIAL_STYLE_UPPER_ARC
 };
@@ -601,12 +583,13 @@ static const dial_entry_t dial_table[DIAL_COUNT] = {
 
 static void apply_theme( void )
 {
-    const theme_t * t = &themes[theme_idx];
+    const face_style_t * t = &themes[theme_idx];
 
     for ( size_t i = 0; i < DIAL_COUNT; i++ )
     {
-        dial_table[i].cfg->face_bg = t->face;
-        dial_table[i].cfg->tick_fg = t->ink;
+        dial_table[i].cfg->face_bg   = t->face;
+        dial_table[i].cfg->tick_fg   = t->ink;
+        dial_table[i].cfg->needle_fg = t->needle;
     }
     gauge_info_set_colors( t->face, t->ink );
     gauge_number_set_colors( t->face, t->ink );

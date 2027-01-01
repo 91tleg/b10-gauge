@@ -577,6 +577,15 @@ int main( void )
     {
         uint16_t light = boost_cfg->face_bg;
 
+        /* The style supplies every color; the configs hold none of their own.
+         */
+        CHECK_EQ( light, 0xEF5Bu );
+        CHECK_EQ( boost_cfg->tick_fg, 0x632Cu );
+        CHECK_EQ( boost_cfg->needle_fg, 0xF922u );
+        CHECK_EQ( coolant_cfg->needle_fg, 0xF922u );
+        CHECK_EQ( volt_cfg->needle_fg, 0xF922u );
+        CHECK_EQ( o2_cfg->needle_fg, 0xF922u );
+
         push( true );
         tick( 1 );
         tick( 35 );
@@ -590,6 +599,12 @@ int main( void )
         CHECK_EQ( volt_cfg->tick_fg, boost_cfg->tick_fg );
         CHECK_EQ( coolant_cfg->tick_fg, boost_cfg->tick_fg );
         CHECK_EQ( o2_cfg->tick_fg, boost_cfg->tick_fg );
+        CHECK_EQ( boost_cfg->face_bg, 0x0000u );
+        CHECK_EQ( boost_cfg->tick_fg, 0x9CD3u );
+        CHECK_EQ( boost_cfg->needle_fg, 0xF922u );
+        CHECK_EQ( coolant_cfg->needle_fg, 0xF922u );
+        CHECK_EQ( volt_cfg->needle_fg, 0xF922u );
+        CHECK_EQ( o2_cfg->needle_fg, 0xF922u );
     }
 
     return MT_RESULT();
